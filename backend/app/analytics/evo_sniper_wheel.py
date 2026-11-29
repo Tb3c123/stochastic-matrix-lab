@@ -60,12 +60,13 @@ def wheel_row_from_funnel(
 def sniper_closure_row(
     funnel: List[int], full_ranked: List[int], all_masks: List[int], slot: int, stride: int, offset: int,
 ) -> int:
-    """Sniper 6/6 closure: anchor 4 core top balls & rotate balls 5-6 (allows ov<=5, never blocks 6/6)."""
+    """Sniper 6/6 closure: slot 0 anchors tight top core; slot >= 1 sweeps mid-funnel core (allows ov<=5)."""
     n_len = len(funnel)
-    core_span = min(8, n_len)
+    core_span = min(8, n_len) if slot == 0 else min(max(12, (n_len * 2) // 3), n_len)
+    core_step = 1 if slot == 0 else max(2, stride // 2)
     chosen_mask = chosen_cnt = 0
     for c_i in range(4):
-        cand = funnel[(offset + slot + c_i) % core_span]
+        cand = funnel[(offset + slot + c_i * core_step) % core_span]
         if not ((chosen_mask >> cand) & 1):
             chosen_mask |= (1 << cand)
             chosen_cnt += 1

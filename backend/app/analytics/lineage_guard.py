@@ -58,6 +58,17 @@ def _is_divergent_enough(cand_g: Dict[str, Any], chosen: List[Dict[str, Any]], m
     return all(len(cs & head_block_sigs(ex["genome"])) <= max_shared_heads for ex in chosen)
 
 
+def _m6_under_cap(
+    cand: Dict[str, Any], counts: Dict[frozenset, int], cap: int, replaced: Optional[Dict[str, Any]] = None,
+) -> bool:
+    mk = frozenset(_bot_m6_set(cand))
+    if not mk:
+        return True
+    rep_mk = frozenset(_bot_m6_set(replaced)) if replaced is not None else frozenset()
+    cur = counts.get(mk, 0) - (1 if rep_mk == mk else 0)
+    return cur < cap
+
+
 def select_diverse_dynasties(
     ranked: List[Dict[str, Any]], next_size: int, rng: random.Random,
     prestige_map: Optional[Dict[str, float]] = None,
@@ -87,8 +98,7 @@ def select_diverse_dynasties(
         seen_sigs.add(sig)
         tid = str(b.get("tribe_id") or "")
         m6_key = frozenset(_bot_m6_set(b))
-        under_m6_cap = (not m6_key) or (m6_bucket_counts.get(m6_key, 0) < max_same_m6)
-        if tid.startswith("tribe-") and tid not in chosen_by_tribe and under_m6_cap and _is_divergent_enough(b["genome"], list(chosen_by_tribe.values()), 0):
+        if tid.startswith("tribe-") and tid not in chosen_by_tribe and _m6_under_cap(b, m6_bucket_counts, max_same_m6) and _is_divergent_enough(b["genome"], list(chosen_by_tribe.values()), 0):
             old_age = tribe_ages.get(tid, int(b.get("age", 1)))
             t_idx = int(tid.split("-")[1]) if tid.split("-")[1].isdigit() else 0
             auth_pr = float(pmap.get(tid, b.get("live_prestige", 0.0) if prestige_map is None else 0.0))
@@ -107,24 +117,31 @@ def select_diverse_dynasties(
         if len(dynasties) < survivor_cap:
             break
         weakest = dynasties[-1]
-        if _niche_score(cand_out, king_m6) > _niche_score(weakest, king_m6) and _is_divergent_enough(cand_out["genome"], dynasties[:-1], 0):
+        if _niche_score(cand_out, king_m6) > _niche_score(weakest, king_m6) and _m6_under_cap(cand_out, m6_bucket_counts, max_same_m6, weakest) and _is_divergent_enough(cand_out["genome"], dynasties[:-1], 0):
+            w_mk, c_mk = frozenset(_bot_m6_set(weakest)), frozenset(_bot_m6_set(cand_out))
+            if w_mk:
+                m6_bucket_counts[w_mk] = max(0, m6_bucket_counts.get(w_mk, 0) - 1)
+            if c_mk:
+                m6_bucket_counts[c_mk] = m6_bucket_counts.get(c_mk, 0) + 1
             tid = weakest["tribe_id"]
             t_idx = int(tid.split("-")[1]) if tid.split("-")[1].isdigit() else 0
             dynasties[-1] = {**cand_out, "bot_id": tid, "tribe_id": tid, "bot_name": tribe_label(t_idx), "age": 1, "live_prestige": float(pmap.get(tid, 0.0))}
             dynasties.sort(key=lambda x: (_niche_score(x, king_m6, is_king=(genome_signature(x["genome"]) == king_sig)), _merit_key(x)), reverse=True)
             outsiders.remove(cand_out)
 
-    for cap_shared in (0, 1, 2):
-        while len(dynasties) < survivor_cap and outsiders:
-            pick_idx = next((i for i, ob in enumerate(outsiders) if _is_divergent_enough(ob["genome"], dynasties, cap_shared)), None)
-            if pick_idx is None:
-                break
-            nb = outsiders.pop(pick_idx)
-            t_idx = 0
-            while any(d.get("tribe_id") == f"tribe-{t_idx}" for d in dynasties):
-                t_idx += 1
-            tid = f"tribe-{t_idx}"
-            dynasties.append({**nb, "bot_id": tid, "tribe_id": tid, "bot_name": tribe_label(t_idx), "age": 1, "live_prestige": float(pmap.get(tid, 0.0))})
+    for enforce_cap in (True, False):
+        for cap_shared in (0, 1, 2):
+            while len(dynasties) < survivor_cap and outsiders:
+                pick_idx = next((i for i, ob in enumerate(outsiders) if (not enforce_cap or _m6_under_cap(ob, m6_bucket_counts, max_same_m6)) and _is_divergent_enough(ob["genome"], dynasties, cap_shared)), None)
+                if pick_idx is None:
+                    break
+                nb = outsiders.pop(pick_idx)
+                n_mk = frozenset(_bot_m6_set(nb))
+                if n_mk:
+                    m6_bucket_counts[n_mk] = m6_bucket_counts.get(n_mk, 0) + 1
+                t_idx = next(i for i in range(survivor_cap + 64) if not any(d.get("tribe_id") == f"tribe-{i}" for d in dynasties))
+                tid = f"tribe-{t_idx}"
+                dynasties.append({**nb, "bot_id": tid, "tribe_id": tid, "bot_name": tribe_label(t_idx), "age": 1, "live_prestige": float(pmap.get(tid, 0.0))})
 
     survivors = sorted(dynasties[:survivor_cap], key=_merit_key, reverse=True)
     return survivors, max(0, len(ranked) - len(survivors))
