@@ -9,14 +9,14 @@ from app.models.ticket import SavedTicket
 from app.models.learning import AILearningState
 from app.analytics.lateness import calculate_lateness
 from app.analytics.frequency import calculate_hot_cold
-from app.analytics.bandit import select_variant_order
+from app.analytics.hybrid.bandit import select_variant_order
 from app.analytics.markov_features import (
     compute_ewma_hot_posterior, compute_hazard_lateness_scores,
     compute_lag1_markov_scores, compute_special_ball_scores,
 )
-from app.analytics.hybrid_generator import generate_variant_ticket_rows, pick_special_numbers
+from app.analytics.hybrid.hybrid_generator import generate_variant_ticket_rows, pick_special_numbers
 from app.analytics.sim_eval import build_benchmark_ticket, evaluate_and_build_ticket_record
-from app.analytics.hybrid_learning import (
+from app.analytics.hybrid.hybrid_learning import (
     recalibrate_hybrid_learning, get_or_create_learning_state,
     get_current_escalation_level, TICKET_VARIANT_PROFILES, execute_auto_cycle_pipeline,
 )

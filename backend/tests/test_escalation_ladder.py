@@ -1,5 +1,5 @@
 from app.models.learning import AILearningState
-from app.analytics.hybrid_learning import (
+from app.analytics.hybrid.hybrid_learning import (
     compute_stepwise_reward_and_next_level,
     get_current_escalation_level,
 )

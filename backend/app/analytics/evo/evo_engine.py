@@ -2,11 +2,11 @@ import math
 import random
 from datetime import datetime, timedelta
 from typing import Any, Dict, List, Optional
-from app.analytics.evo_wheel import (
+from app.analytics.evo.evo_wheel import (
     STRIDE_CHOICES, nums_to_mask, mask_to_nums, build_feature_step,
     make_specialist_head, rank_balls_for_head, build_deterministic_rows,
 )
-from app.analytics.evo_sniper_wheel import mutate_head
+from app.analytics.evo.evo_sniper_wheel import mutate_head
 
 
 def precompute_window_tensors(all_draws: List[Any], max_num: int, days_back: int = 270, is_power: bool = False) -> List[Dict[str, Any]]:
@@ -71,7 +71,7 @@ def evaluate_genome_fast(
     m6_draws, recent_m6, m5_draws, recent_m5, m4_draws = set(), set(), set(), set(), set()
     funnel_6_best_k: Dict[int, int] = {}
     recent_funnel_6: Dict[int, int] = {}
-    latest_6_period, latest_6_date = "", ""
+    latest_6_idx, latest_6_period, latest_6_date = -1, "", ""
     heads = genome.get("heads") or []
     head_stats = [{"recent_m6": set(), "m6_draws": set(), "rec_m5": 0, "rec_sq": 0.0, "long_m5": 0, "long_sq": 0.0} for _ in range(max(4, len(heads)))]
     best_hit: Dict[str, Any] = {"match_count": 0, "matched_special": False, "draw_period": "", "row": []}
@@ -103,7 +103,7 @@ def evaluate_genome_fast(
             if mc == 6:
                 m6_draws.add(idx)
                 hs["m6_draws"].add(idx)
-                latest_6_period, latest_6_date = step["draw_period"], step["draw_date"]
+                latest_6_idx, latest_6_period, latest_6_date = idx, step["draw_period"], step["draw_date"]
                 if in_rec:
                     recent_m6.add(idx)
                     hs["recent_m6"].add(idx)
@@ -132,7 +132,7 @@ def evaluate_genome_fast(
     fitness = round(m6_score + funnel_6_pts + bridge_5_pts + (len(m4_draws) * 120.0) + (m3 * 5.0) + funnel_score, 2)
     return {
         "genome": genome, "fitness": fitness, "winning_draws": win_6_cnt, "draws_total": total_draws,
-        "recent_6_draws": rec_6_cnt, "recent_total": recent_total, "latest_6_period": latest_6_period, "latest_6_date": latest_6_date,
+        "recent_6_draws": rec_6_cnt, "recent_total": recent_total, "latest_6_idx": latest_6_idx, "latest_6_period": latest_6_period, "latest_6_date": latest_6_date,
         "hit_frequency_pct": round(win_6_cnt / total_draws * 100.0, 2), "holdout_wins": rec_6_cnt, "holdout_total": recent_total,
         "holdout_frequency_pct": round(rec_6_cnt / recent_total * 100.0, 2), "max_drought": total_draws - win_6_cnt, "multi_hit_draws": 0,
         "match_6": win_6_cnt, "jackpot_2": jp2, "match_5": m5, "match_4": m4, "match_3": m3,

@@ -61,7 +61,7 @@ def test_calculate_distribution():
 
 def test_audit_single_row_recommendation():
     """Verify 4-pillar algorithmic audit identifies pros, cons, and verdict."""
-    from app.analytics.audit import audit_single_row_recommendation
+    from app.analytics.audit.audit import audit_single_row_recommendation
 
     # Balanced optimal row for Mega 6/45: sum = 138, 3C:3L, 4 decades
     row_optimal = [5, 12, 19, 28, 34, 40]

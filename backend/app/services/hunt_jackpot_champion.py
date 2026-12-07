@@ -5,8 +5,8 @@ import time
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, Optional
-from app.analytics.evo_engine import precompute_window_tensors
-from app.analytics.tournament_league import seed_initial_population, run_tournament_generation
+from app.analytics.evo.evo_engine import precompute_window_tensors
+from app.analytics.evo.tournament_league import seed_initial_population, run_tournament_generation
 from app.services.evo_persistence import load_game_draws_and_seed, persist_alpha_record
 from app.services.evo_checkpoint import save_season_checkpoint, load_season_checkpoint, clear_season_checkpoint
 from app.services.live_arena_scorer import get_prestige_map

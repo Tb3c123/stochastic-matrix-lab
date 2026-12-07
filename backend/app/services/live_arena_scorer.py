@@ -2,7 +2,7 @@ import json
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Set
-from app.analytics.evo_wheel import nums_to_mask, build_deterministic_rows
+from app.analytics.evo.evo_wheel import nums_to_mask, build_deterministic_rows
 
 DATA_DIR = Path("/app/data")
 PRESTIGE_PATH = (DATA_DIR / "live_arena_prestige.json") if DATA_DIR.exists() else Path("/tmp/live_arena_prestige.json")

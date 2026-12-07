@@ -5,7 +5,7 @@ from typing import List, Dict, Any, Optional, Tuple
 
 from app.models.draw import DrawResult
 from app.models.ticket import SavedTicket
-from app.analytics.probabilities import calculate_prize_tier_probabilities
+from app.analytics.audit.probabilities import calculate_prize_tier_probabilities
 
 
 def generate_row_for_strategy(

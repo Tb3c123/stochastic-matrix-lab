@@ -1,9 +1,9 @@
 import random
 from types import SimpleNamespace
 from datetime import datetime
-from app.analytics.evo_wheel import nums_to_mask
-from app.analytics.evo_sniper_wheel import sniper_closure_row
-from app.analytics.lineage_guard import select_diverse_dynasties
+from app.analytics.evo.evo_wheel import nums_to_mask
+from app.analytics.evo.evo_sniper_wheel import sniper_closure_row
+from app.analytics.evo.lineage_guard import select_diverse_dynasties
 from app.services.tickets.history import build_winning_history
 
 
@@ -54,7 +54,7 @@ def test_lineage_guard_caps_same_m6_local_optimum():
 
 def test_sharp_funnel_scores_higher_than_bloated_funnel():
     """A tight pool_k=14 funnel capturing 6/6 must earn strictly higher funnel fitness than a bloated pool_k=26 funnel."""
-    from app.analytics.evo_engine import evaluate_genome_fast
+    from app.analytics.evo.evo_engine import evaluate_genome_fast
     win = [1, 2, 3, 4, 5, 6]
     scores = {n: 1.0 - (n / 100.0) for n in range(1, 46)}
     step = {
@@ -125,3 +125,11 @@ def test_winning_history_strictly_separates_live_and_backtest():
     assert live_out["summary"]["total_prize_vnd"] == 0
     assert bt_out["summary"]["total_evaluated_tickets"] == 1
     assert bt_out["summary"]["total_prize_vnd"] == 12_000_000_000
+
+
+def test_plan_a_ranks_live_prestige_and_closer_recent_6_above_funnel_fitness():
+    live_closer = {**_make_bot("tribe-1", 15_000_000.0, {115}, rec_6=1, f6=2, offset=1), "live_prestige": 400_000.0}
+    closer_zero_pr = _make_bot("tribe-2", 15_500_000.0, {116}, rec_6=1, f6=3, offset=2)
+    funnel_heavy = _make_bot("tribe-3", 19_000_000.0, {90}, rec_6=1, f6=40, offset=3)
+    survivors, _ = select_diverse_dynasties([funnel_heavy, closer_zero_pr, live_closer], next_size=12, rng=random.Random(9))
+    assert [s["tribe_id"] for s in survivors[:3]] == ["tribe-1", "tribe-2", "tribe-3"]

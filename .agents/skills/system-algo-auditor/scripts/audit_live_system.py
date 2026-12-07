@@ -61,8 +61,17 @@ for g in ['mega_6_45', 'power_6_55']:
     else:
         flag("PASS", f"{g}: Anti-rote verified (0 memorized pats)")
 
-    # 2. Leaderboard monotonicity check (6/6-first)
-    keys = [(b.get('recent_6_draws', 0), b.get('winning_draws', 0), round(float(b.get('fitness', 0)) + float(b.get('live_prestige', 0)), 2)) for b in lb]
+    # 2. Leaderboard monotonicity check (Plan A: 6/6-first -> live_prestige -> recent period -> fitness)
+    keys = [
+        (
+            b.get('recent_6_draws', 0),
+            b.get('winning_draws', 0),
+            round(float(b.get('live_prestige', 0))),
+            b.get('latest_6_period', '') if b.get('recent_6_draws', 0) > 0 else '',
+            round(float(b.get('fitness', 0)) + float(b.get('live_prestige', 0)), 2),
+        )
+        for b in lb
+    ]
     if keys != sorted(keys, reverse=True):
         flag("FAIL", f"{g}: Leaderboard rank inversion detected! keys={keys}")
     elif lb:
@@ -91,7 +100,7 @@ for f in flags:
 
 
 def run(cmd):
-    return subprocess.run(cmd, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=25)
+    return subprocess.run(cmd, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=60)
 
 
 def main():

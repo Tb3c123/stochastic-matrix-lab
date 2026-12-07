@@ -1,9 +1,9 @@
 import math
 import random
 from typing import Any, Dict, List
-from app.analytics.dna_gates import score_candidate_dna
-from app.analytics.evo_wheel import nums_to_mask, mask_to_nums, rank_balls_for_head, build_deterministic_rows
-from app.analytics.lineage_guard import genome_signature
+from app.analytics.audit.dna_gates import score_candidate_dna
+from app.analytics.evo.evo_wheel import nums_to_mask, mask_to_nums, rank_balls_for_head, build_deterministic_rows
+from app.analytics.evo.lineage_guard import bot_merit_key, genome_signature
 
 
 def polish_row_dna(
@@ -73,15 +73,7 @@ def build_ensemble_ticket_plans(
     game_code: str, population: List[Dict[str, Any]], step: Dict[str, Any], max_num: int, is_power: bool,
 ) -> List[Dict[str, Any]]:
     seen, unique_bots = set(), []
-    ordered = sorted(
-        population,
-        key=lambda b: (
-            int((b.get("eval") or {}).get("recent_6_draws", 0)),
-            int((b.get("eval") or {}).get("winning_draws", 0)),
-            float((b.get("eval") or {}).get("fitness", 0.0)) + float(b.get("live_prestige", 0.0)),
-        ),
-        reverse=True,
-    )
+    ordered = sorted(population, key=bot_merit_key, reverse=True)
     for b in ordered:
         sig = genome_signature(b["genome"])
         if sig not in seen:

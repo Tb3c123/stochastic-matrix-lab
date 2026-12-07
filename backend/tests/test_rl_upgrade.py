@@ -1,9 +1,9 @@
-from app.analytics.dna_gates import (
+from app.analytics.audit.dna_gates import (
     compute_ac_value,
     evaluate_jackpot_dna_gates,
     score_candidate_dna,
 )
-from app.analytics.bandit import (
+from app.analytics.hybrid.bandit import (
     compute_ucb1_arm_scores,
     select_variant_order,
     ARM_KEYS,

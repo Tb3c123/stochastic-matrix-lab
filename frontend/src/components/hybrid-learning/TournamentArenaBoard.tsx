@@ -99,7 +99,7 @@ export const TournamentArenaBoard: React.FC<{
             +{Number(evo.live_prestige || 0).toLocaleString()}
           </div>
           <span className="text-[11px] text-slate-600">
-            Chấm tự động lúc 18:35 (suy giảm x0.85/kỳ)
+            Chấm trên 20 dãy snapshot của gia tộc lúc 18:35 (độc lập 4 vé Hội đồng; x0.85/kỳ)
           </span>
         </div>
       </div>
@@ -115,7 +115,7 @@ export const TournamentArenaBoard: React.FC<{
                 <th className="py-2.5 px-3">Nổ Kỳ Gần Nhất</th>
                 <th className="py-2.5 px-3">Tổng {monthsLabel}</th>
                 <th className="py-2.5 px-3">Phễu 6/6 • 5/6</th>
-                <th className="py-2.5 px-3">Thực Chiến 18:35</th>
+                <th className="py-2.5 px-3" title="Uy tín chấm trên 20 dãy snapshot của từng gia tộc lúc 18:35 (tách biệt với 4 vé Hội đồng trong Sổ Vé)">Thực Chiến 18:35 ⓘ</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200 font-mono">

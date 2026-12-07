@@ -1,8 +1,8 @@
 import random
 from typing import Any, Dict, List, Optional, Tuple
-from app.analytics.evo_wheel import STRIDE_CHOICES, make_specialist_head
-from app.analytics.evo_engine import evaluate_genome_fast, mutate_genome, mutate_head
-from app.analytics.lineage_guard import select_diverse_dynasties, tribe_label
+from app.analytics.evo.evo_wheel import STRIDE_CHOICES, make_specialist_head
+from app.analytics.evo.evo_engine import evaluate_genome_fast, mutate_genome, mutate_head
+from app.analytics.evo.lineage_guard import bot_merit_key, select_diverse_dynasties, tribe_label
 
 ARCHETYPE_SEEDS: List[Tuple[str, Dict[str, Any]]] = [
     ("👑 Gia Tộc Vua 6/6", {"w_hot": 0.30, "w_lateness": 0.30, "w_gauss_sum": 0.24, "w_parity": 0.16, "w_hot_fast": 0.30, "w_markov": 0.28, "w_pair": 0.22}),
@@ -87,16 +87,7 @@ def run_tournament_generation(
         if bot.get("eval") is None:
             bot["eval"] = evaluate_genome_fast(bot["genome"], tensors, max_num=max_num, is_power=is_power)
 
-    ranked = sorted(
-        population,
-        key=lambda b: (
-            int(b["eval"]["recent_6_draws"]),
-            int(b["eval"]["winning_draws"]),
-            float(b["eval"]["fitness"]) + float((prestige_map or {}).get(str(b.get("tribe_id") or ""), b.get("live_prestige", 0.0))),
-            int(b["eval"].get("funnel_6_draws", 0)),
-        ),
-        reverse=True,
-    )
+    ranked = sorted(population, key=lambda b: bot_merit_key(b, prestige_map), reverse=True)
     elites, culled_count = select_diverse_dynasties(ranked, next_size, r, prestige_map=prestige_map)
     leaderboard = [
         {

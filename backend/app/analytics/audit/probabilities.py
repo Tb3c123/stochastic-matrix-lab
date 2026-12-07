@@ -1,5 +1,5 @@
 from typing import Dict, Any, List, Optional
-from app.analytics.probabilities_tiers import build_mega_tiers, build_power_tiers
+from app.analytics.audit.probabilities_tiers import build_mega_tiers, build_power_tiers
 
 
 def calculate_prize_tier_probabilities(

@@ -14,6 +14,7 @@ services:
       DATABASE_URL: sqlite+aiosqlite:///./data/vietlot.db
       API_V1_STR: /api/v1
       CORS_ORIGINS: "*"
+      BUILD_REV: "2026-12-03-r1"
     labels:
       icon: https://cdn.jsdelivr.net/gh/IceWhaleTech/CasaOS-AppStore@main/Apps/Grafana/icon.png
     volumes:
@@ -33,6 +34,7 @@ services:
         protocol: tcp
     environment:
       NEXT_PUBLIC_API_URL: ""
+      BUILD_REV: "2026-12-03-r1"
     labels:
       icon: https://cdn.jsdelivr.net/gh/IceWhaleTech/CasaOS-AppStore@main/Apps/Grafana/icon.png
     depends_on:

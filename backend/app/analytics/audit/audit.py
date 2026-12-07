@@ -1,6 +1,6 @@
 from typing import Dict, Any, List, Optional
-from app.analytics.audit_pillars import audit_gauss_parity_spread
-from app.analytics.audit_dna import audit_span_dna_special
+from app.analytics.audit.audit_pillars import audit_gauss_parity_spread
+from app.analytics.audit.audit_dna import audit_span_dna_special
 
 
 def audit_single_row_recommendation(

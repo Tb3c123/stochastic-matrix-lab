@@ -2,7 +2,7 @@ import pytest
 from sqlalchemy import select, func
 from app.database import init_db, AsyncSessionLocal
 from app.models.ticket import SavedTicket
-from app.analytics.evo_engine import (
+from app.analytics.evo.evo_engine import (
     nums_to_mask,
     mask_to_nums,
     mutate_genome,

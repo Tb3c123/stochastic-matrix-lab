@@ -141,7 +141,7 @@ async def resimulate_power_655_endpoint(db: AsyncSession = Depends(get_db_sessio
 
 @router.post("/auto-cycle-now", response_model=ResponseEnvelope)
 async def auto_cycle_now_endpoint(game_code: Optional[str] = Query(None), db: AsyncSession = Depends(get_db_session)):
-    from app.analytics.hybrid_learning import execute_auto_cycle_pipeline
+    from app.analytics.hybrid.hybrid_learning import execute_auto_cycle_pipeline
     targets = [game_code] if game_code else ["mega_6_45", "power_6_55"]
     out = {gc: await execute_auto_cycle_pipeline(db, gc) for gc in targets}
     invalidate_game_cache(game_code)

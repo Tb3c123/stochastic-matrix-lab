@@ -1,6 +1,6 @@
 from typing import Dict, Any, List, Optional, Tuple
-from app.analytics.audit import audit_single_row_recommendation
-from app.analytics.dna_gates import PRIMES_SET, compute_ac_value
+from app.analytics.audit.audit import audit_single_row_recommendation
+from app.analytics.audit.dna_gates import PRIMES_SET, compute_ac_value
 
 TOTAL_JACKPOT_GATES = 8
 

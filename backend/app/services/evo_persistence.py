@@ -5,8 +5,8 @@ from sqlalchemy import select
 from app.database import AsyncSessionLocal
 from app.models.game import LotteryGame
 from app.models.draw import DrawResult
-from app.analytics.hybrid_learning import get_or_create_learning_state
-from app.analytics.hybrid_policy import get_current_escalation_level
+from app.analytics.hybrid.hybrid_learning import get_or_create_learning_state
+from app.analytics.hybrid.hybrid_policy import get_current_escalation_level
 from app.services.evo_history_writer import persist_champion_history_tickets
 from app.services.alpha_ticket_builder import upsert_alpha_upcoming_tickets
 from app.services.api_cache import invalidate_game_cache

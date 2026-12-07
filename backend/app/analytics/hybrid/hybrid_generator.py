@@ -1,7 +1,7 @@
 import random
 from typing import Dict, List, Optional, Tuple
 from app.models.learning import AILearningState
-from app.analytics.dna_gates import score_candidate_dna
+from app.analytics.audit.dna_gates import score_candidate_dna
 
 
 def score_numbers_for_variant(

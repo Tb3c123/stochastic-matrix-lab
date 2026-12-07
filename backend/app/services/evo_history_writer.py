@@ -5,8 +5,8 @@ from sqlalchemy import select
 from app.models.game import LotteryGame
 from app.models.draw import DrawResult
 from app.models.ticket import SavedTicket
-from app.analytics.evo_engine import mask_to_nums
-from app.analytics.hybrid_policy import TICKET_VARIANT_PROFILES
+from app.analytics.evo.evo_engine import mask_to_nums
+from app.analytics.hybrid.hybrid_policy import TICKET_VARIANT_PROFILES
 from app.analytics.sim_eval import evaluate_and_build_ticket_record
 
 DEFAULT_ROW_STRATS = [

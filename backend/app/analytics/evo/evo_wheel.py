@@ -4,7 +4,7 @@ from app.analytics.markov_features import (
     compute_ewma_hot_posterior, compute_hazard_lateness_scores,
     compute_lag1_markov_scores, compute_special_ball_scores,
 )
-from app.analytics.evo_sniper_wheel import wheel_row_from_funnel, sniper_closure_row
+from app.analytics.evo.evo_sniper_wheel import wheel_row_from_funnel, sniper_closure_row
 
 STRIDE_CHOICES = (3, 5, 7, 9, 11)
 

@@ -6,17 +6,17 @@ from sqlalchemy import select, delete
 from app.models.game import LotteryGame
 from app.models.draw import DrawResult
 from app.models.ticket import SavedTicket
-from app.analytics.bandit import select_variant_order, compute_ucb1_arm_scores
+from app.analytics.hybrid.bandit import select_variant_order, compute_ucb1_arm_scores
 from app.analytics.markov_features import (
     compute_ewma_hot_posterior, compute_hazard_lateness_scores,
     compute_lag1_markov_scores, compute_special_ball_scores,
 )
-from app.analytics.hybrid_policy import (
+from app.analytics.hybrid.hybrid_policy import (
     ROW_LABELS, ESCALATION_LADDER, TICKET_VARIANT_PROFILES,
     get_current_escalation_level, compute_stepwise_reward_and_next_level,
 )
-from app.analytics.hybrid_generator import generate_variant_ticket_rows, pick_special_numbers
-from app.analytics.hybrid_recalibrate import get_or_create_learning_state, recalibrate_hybrid_learning
+from app.analytics.hybrid.hybrid_generator import generate_variant_ticket_rows, pick_special_numbers
+from app.analytics.hybrid.hybrid_recalibrate import get_or_create_learning_state, recalibrate_hybrid_learning
 
 ROW_SUB_ALGOS = [
     {"code": "hybrid_exploitation_bayes", "name": "AI Khai Thác (EWMA Bayes + Gauss)", "badge": "Tối Ưu Hậu Nghiệm"},

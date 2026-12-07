@@ -36,14 +36,13 @@ def _bot_m6_set(bot: Dict[str, Any]) -> Set[int]:
     return set().union(*(s.get("m6_draws", set()) for s in (bot.get("eval") or {}).get("head_stats", [])))
 
 
-def _merit_key(bot: Dict[str, Any]) -> Tuple[int, int, float, int]:
-    ev = bot["eval"]
-    return (
-        int(ev.get("recent_6_draws", 0)),
-        int(ev.get("winning_draws", 0)),
-        float(ev["fitness"]) + float(bot.get("live_prestige", 0.0)),
-        int(ev.get("funnel_6_draws", 0)),
-    )
+def bot_merit_key(bot: Dict[str, Any], prestige_map: Optional[Dict[str, float]] = None) -> Tuple[int, int, int, int, float, int]:
+    """6/6-First ranking: recent_6 -> total winning_draws -> live_prestige -> closest recent 6/6 -> fitness -> funnel_6."""
+    ev = bot.get("eval") or {}
+    pr = float((prestige_map or {}).get(str(bot.get("tribe_id") or ""), bot.get("live_prestige", 0.0)))
+    rec_6 = int(ev.get("recent_6_draws", 0))
+    latest_idx = int(ev["latest_6_idx"]) if ev.get("latest_6_idx") is not None else max(_bot_m6_set(bot), default=-1)
+    return (rec_6, int(ev.get("winning_draws", 0)), round(pr), latest_idx if rec_6 > 0 else -1, float(ev.get("fitness", 0.0)) + pr, int(ev.get("funnel_6_draws", 0)))
 
 
 def _niche_score(bot: Dict[str, Any], king_m6: Set[int], is_king: bool = False) -> float:
@@ -110,8 +109,8 @@ def select_diverse_dynasties(
 
     king_sig = genome_signature(ranked[0]["genome"]) if ranked else ()
     dynasties = list(chosen_by_tribe.values())
-    dynasties.sort(key=lambda x: (_niche_score(x, king_m6, is_king=(genome_signature(x["genome"]) == king_sig)), _merit_key(x)), reverse=True)
-    outsiders.sort(key=lambda x: (_niche_score(x, king_m6), _merit_key(x)), reverse=True)
+    dynasties.sort(key=lambda x: (_niche_score(x, king_m6, is_king=(genome_signature(x["genome"]) == king_sig)), bot_merit_key(x)), reverse=True)
+    outsiders.sort(key=lambda x: (_niche_score(x, king_m6), bot_merit_key(x)), reverse=True)
 
     for cand_out in list(outsiders):
         if len(dynasties) < survivor_cap:
@@ -126,7 +125,7 @@ def select_diverse_dynasties(
             tid = weakest["tribe_id"]
             t_idx = int(tid.split("-")[1]) if tid.split("-")[1].isdigit() else 0
             dynasties[-1] = {**cand_out, "bot_id": tid, "tribe_id": tid, "bot_name": tribe_label(t_idx), "age": 1, "live_prestige": float(pmap.get(tid, 0.0))}
-            dynasties.sort(key=lambda x: (_niche_score(x, king_m6, is_king=(genome_signature(x["genome"]) == king_sig)), _merit_key(x)), reverse=True)
+            dynasties.sort(key=lambda x: (_niche_score(x, king_m6, is_king=(genome_signature(x["genome"]) == king_sig)), bot_merit_key(x)), reverse=True)
             outsiders.remove(cand_out)
 
     for enforce_cap in (True, False):
@@ -143,5 +142,5 @@ def select_diverse_dynasties(
                 tid = f"tribe-{t_idx}"
                 dynasties.append({**nb, "bot_id": tid, "tribe_id": tid, "bot_name": tribe_label(t_idx), "age": 1, "live_prestige": float(pmap.get(tid, 0.0))})
 
-    survivors = sorted(dynasties[:survivor_cap], key=_merit_key, reverse=True)
+    survivors = sorted(dynasties[:survivor_cap], key=bot_merit_key, reverse=True)
     return survivors, max(0, len(ranked) - len(survivors))

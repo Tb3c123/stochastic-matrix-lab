@@ -1,5 +1,5 @@
 import pytest
-from app.analytics.probabilities import calculate_prize_tier_probabilities
+from app.analytics.audit.probabilities import calculate_prize_tier_probabilities
 
 def test_mega_prize_tier_probabilities():
     row_optimal = [5, 12, 19, 28, 34, 40]

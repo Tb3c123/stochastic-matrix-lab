@@ -6,9 +6,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.models.game import LotteryGame
 from app.models.draw import DrawResult
 from app.models.ticket import SavedTicket
-from app.analytics.evo_engine import build_feature_step
-from app.analytics.ensemble_council import build_ensemble_ticket_plans
-from app.analytics.hybrid_policy import TICKET_VARIANT_PROFILES
+from app.analytics.evo.evo_engine import build_feature_step
+from app.analytics.evo.ensemble_council import build_ensemble_ticket_plans
+from app.analytics.hybrid.hybrid_policy import TICKET_VARIANT_PROFILES
 from app.services.live_arena_scorer import snapshot_squad_for_upcoming_draw
 from app.services.thermal_pacing import VN_TZ, get_draw_standby_info
 

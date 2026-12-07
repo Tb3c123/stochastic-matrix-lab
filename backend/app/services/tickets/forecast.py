@@ -2,8 +2,8 @@ import math
 from datetime import datetime, timedelta
 from typing import List, Dict, Any, Optional
 
-from app.analytics.audit import audit_single_row_recommendation
-from app.analytics.probabilities import calculate_prize_tier_probabilities
+from app.analytics.audit.audit import audit_single_row_recommendation
+from app.analytics.audit.probabilities import calculate_prize_tier_probabilities
 from app.services.tickets.beauty import compute_ticket_beauty_evaluation
 
 STRATEGY_METRICS = {

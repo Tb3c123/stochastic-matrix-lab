@@ -6,12 +6,12 @@ from sqlalchemy import select, case
 from app.database import get_db_session
 from app.models.ticket import SavedTicket
 from app.schemas.common import ResponseEnvelope, ErrorDetail
-from app.analytics.bandit import compute_ucb1_arm_scores
+from app.analytics.hybrid.bandit import compute_ucb1_arm_scores
 from app.services.hunt_jackpot_champion import read_hunter_status
 from app.services.arena_log_store import get_arena_logs
 from app.services.thermal_pacing import get_draw_standby_info
 from app.services.api_cache import get_cached, set_cached, invalidate_game_cache
-from app.analytics.hybrid_learning import (
+from app.analytics.hybrid.hybrid_learning import (
     get_or_create_learning_state, execute_auto_cycle_pipeline,
     get_current_escalation_level, ESCALATION_LADDER,
 )

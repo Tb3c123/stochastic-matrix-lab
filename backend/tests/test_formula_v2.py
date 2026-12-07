@@ -12,8 +12,8 @@ from app.analytics.markov_features import (
     compute_lag1_markov_scores,
     compute_special_ball_scores,
 )
-from app.analytics.hybrid_generator import generate_variant_ticket_rows
-from app.analytics.hybrid_recalibrate import recalibrate_hybrid_learning
+from app.analytics.hybrid.hybrid_generator import generate_variant_ticket_rows
+from app.analytics.hybrid.hybrid_recalibrate import recalibrate_hybrid_learning
 
 
 def test_ewma_hazard_and_markov_features():

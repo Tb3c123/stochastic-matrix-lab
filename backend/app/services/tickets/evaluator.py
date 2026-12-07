@@ -8,7 +8,7 @@ from sqlalchemy import select
 from app.models.game import LotteryGame
 from app.models.draw import DrawResult
 from app.models.ticket import SavedTicket
-from app.analytics.probabilities import calculate_prize_tier_probabilities
+from app.analytics.audit.probabilities import calculate_prize_tier_probabilities
 from app.services.tickets.forecast import STRATEGY_METRICS
 
 logger = logging.getLogger(__name__)
@@ -109,7 +109,7 @@ async def evaluate_pending_tickets_core(db: AsyncSession, game_code: Optional[st
         })
 
     if evaluated_count > 0:
-        from app.analytics.hybrid_recalibrate import recalibrate_hybrid_learning
+        from app.analytics.hybrid.hybrid_recalibrate import recalibrate_hybrid_learning
         try:
             eval_by_game: Dict[str, List[SavedTicket]] = {}
             for t in pending_tickets:

@@ -8,7 +8,7 @@ from app.database import AsyncSessionLocal
 from app.models.game import LotteryGame
 from app.models.draw import DrawResult
 from app.crawler.manager import CrawlerManager
-from app.analytics.hybrid_learning import execute_auto_cycle_pipeline
+from app.analytics.hybrid.hybrid_learning import execute_auto_cycle_pipeline
 from app.services.hunt_jackpot_champion import run_autonomous_hunter_daemon
 from app.services.live_arena_scorer import score_squad_on_official_draw
 from app.services.arena_log_store import append_arena_log

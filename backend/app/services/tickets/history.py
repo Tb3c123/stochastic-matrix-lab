@@ -2,8 +2,8 @@ from collections import defaultdict
 from typing import Dict, Any, List, Optional
 
 from app.models.ticket import SavedTicket
-from app.analytics.audit import audit_single_row_recommendation
-from app.analytics.probabilities import calculate_prize_tier_probabilities
+from app.analytics.audit.audit import audit_single_row_recommendation
+from app.analytics.audit.probabilities import calculate_prize_tier_probabilities
 from app.services.tickets.forecast import STRATEGY_METRICS
 from app.services.tickets.beauty import compute_ticket_beauty_evaluation
 

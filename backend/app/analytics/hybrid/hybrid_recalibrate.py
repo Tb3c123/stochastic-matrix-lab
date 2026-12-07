@@ -8,9 +8,9 @@ from app.models.learning import AILearningState
 from app.models.game import LotteryGame
 from app.models.draw import DrawResult
 from app.models.ticket import SavedTicket
-from app.analytics.hedge_optimizer import project_hedge_weights, compute_draw_feature_lifts
-from app.analytics.hybrid_signals import inspect_tickets_for_signals
-from app.analytics.hybrid_policy import (
+from app.analytics.hybrid.hedge_optimizer import project_hedge_weights, compute_draw_feature_lifts
+from app.analytics.hybrid.hybrid_signals import inspect_tickets_for_signals
+from app.analytics.hybrid.hybrid_policy import (
     ESCALATION_LADDER,
     get_current_escalation_level,
     compute_stepwise_reward_and_next_level,

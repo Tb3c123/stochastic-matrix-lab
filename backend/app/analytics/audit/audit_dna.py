@@ -1,5 +1,5 @@
 from typing import Dict, Any, List, Optional, Tuple
-from app.analytics.dna_gates import PRIMES_SET, compute_ac_value
+from app.analytics.audit.dna_gates import PRIMES_SET, compute_ac_value
 
 
 def audit_span_dna_special(
