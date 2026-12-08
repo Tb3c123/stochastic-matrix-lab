@@ -25,7 +25,7 @@ def seed_initial_population(
     for idx in range(pop_size):
         _, tmpl = ARCHETYPE_SEEDS[idx % len(ARCHETYPE_SEEDS)]
         seed_base = {**tmpl, **(base_weights or {})} if (idx == 0 and base_weights and not base_weights.get("heads")) else tmpl
-        is_tribe = idx < (6 if pop_size <= 16 else 18)
+        is_tribe = idx < (6 if pop_size <= 16 else min(18, pop_size // 2))
         tid = f"tribe-{idx}" if is_tribe else f"scout-{idx}"
         nm = tribe_label(idx) if is_tribe else f"🌱 Tân Binh Thám Hiểm #{idx}"
         pop.append({"bot_id": tid, "tribe_id": tid, "bot_name": nm, "age": 1, "live_prestige": 0.0, "genome": mutate_genome(seed_base, sigma=0.08, max_num=max_num, rng=r), "eval": None})

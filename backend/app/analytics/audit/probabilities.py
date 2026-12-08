@@ -21,9 +21,9 @@ def calculate_prize_tier_probabilities(
     )
 
     if is_power:
-        m_gauss = 1.15 if 140 <= sum_val <= 185 else (1.05 if 120 <= sum_val <= 200 else 0.88)
+        m_gauss = 1.15 if 128 <= sum_val <= 208 else (1.05 if 110 <= sum_val <= 225 else 0.88)
     else:
-        m_gauss = 1.15 if 120 <= sum_val <= 160 else (1.05 if 100 <= sum_val <= 175 else 0.88)
+        m_gauss = 1.15 if 104 <= sum_val <= 172 else (1.05 if 90 <= sum_val <= 190 else 0.88)
 
     if even_count == 3:
         m_parity = 1.12

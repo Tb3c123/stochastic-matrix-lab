@@ -4,7 +4,7 @@ from app.analytics.markov_features import (
     compute_ewma_hot_posterior, compute_hazard_lateness_scores,
     compute_lag1_markov_scores, compute_special_ball_scores,
 )
-from app.analytics.evo.evo_sniper_wheel import wheel_row_from_funnel, sniper_closure_row
+from app.analytics.evo.evo_sniper_wheel import wheel_row_from_funnel, sniper_closure_row, covering_outer_row
 
 STRIDE_CHOICES = (3, 5, 7, 9, 11)
 
@@ -20,20 +20,29 @@ def mask_to_nums(mask: int, max_num: int) -> List[int]:
     return [n for n in range(1, max_num + 1) if (mask >> n) & 1]
 
 
-def compute_pair_affinity_scores(draws: List[Dict[str, Any]], max_num: int) -> Dict[int, float]:
+def compute_pair_affinity_scores(draws: List[Dict[str, Any]], max_num: int, decay: float = 0.96) -> Dict[int, float]:
+    """Compute time-decayed empirical Lift relative to marginal frequency (avoids collinearity with EWMA)."""
     if len(draws) < 3:
         return {n: 0.5 for n in range(1, max_num + 1)}
     cooc = {n: 0.0 for n in range(1, max_num + 1)}
+    marg = {n: 0.0 for n in range(1, max_num + 1)}
     anchor_set = set(draws[-1].get("winning_numbers", [])) | set(draws[-2].get("winning_numbers", []))
-    for d in draws[:-1]:
+    total_w = anchor_mass = 0.0
+    for idx, d in enumerate(draws[:-1]):
+        w = decay ** (len(draws) - 2 - idx)
+        total_w += w
         wn = [x for x in d.get("winning_numbers", []) if 1 <= x <= max_num]
         ov = len(anchor_set.intersection(wn))
-        if ov > 0:
-            for x in wn:
-                cooc[x] += ov
-    lo, hi = min(cooc.values()), max(cooc.values())
+        anchor_mass += w * ov
+        for x in wn:
+            marg[x] += w
+            if ov > 0:
+                cooc[x] += w * ov
+    avg_ov = anchor_mass / max(1e-9, total_w)
+    lift = {n: (cooc[n] + 0.5) / (((marg[n] + 1.0) * avg_ov) + 0.5) for n in range(1, max_num + 1)}
+    lo, hi = min(lift.values()), max(lift.values())
     span = hi - lo
-    return {n: round((cooc[n] - lo) / span, 4) if span > 1e-9 else 0.5 for n in range(1, max_num + 1)}
+    return {n: round((lift[n] - lo) / span, 4) if span > 1e-9 else 0.5 for n in range(1, max_num + 1)}
 
 
 def build_feature_step(hist: List[Dict[str, Any]], max_num: int, is_power: bool) -> Dict[str, Any]:
@@ -104,7 +113,9 @@ def build_deterministic_rows(
         offset = int(h.get("offset", h_idx * 2))
         head_masks: List[int] = []
         for p_idx in range(per_head):
-            if p_idx < 3:
+            if p_idx == 2 and h_idx >= 2:
+                cm = covering_outer_row(funnel, ranked, row_masks, stride, offset)
+            elif p_idx < 3:
                 start_pos = (offset + p_idx * stride + h_idx * 3) % pk
                 cm = wheel_row_from_funnel(funnel, ranked, head_masks, row_masks, start_pos, stride, max_ov=3)
             else:

@@ -15,8 +15,8 @@ def audit_gauss_parity_spread(
     score_delta = 0.0
     major_risks = 0
 
-    g_min, g_max = (140, 185) if is_power else (120, 160)
-    a_min, a_max = (125, 200) if is_power else (105, 175)
+    g_min, g_max = (128, 208) if is_power else (104, 172)
+    a_min, a_max = (110, 225) if is_power else (90, 190)
     if g_min <= sum_val <= g_max:
         pros.append(f"Tổng {sum_val} nằm chuẩn trong tâm vùng chuông Gauss tối ưu ({g_min}–{g_max}), nơi tập trung hơn 72% kết quả lịch sử.")
         cons.append(f"Đánh đổi phân phối: Tối ưu theo tâm Gauss ({sum_val}) đồng nghĩa bỏ lỡ các kỳ mở thưởng 'dị biệt' (chiếm ~18% lịch sử khi lồng cầu nổ lệch hẳn về biên).")

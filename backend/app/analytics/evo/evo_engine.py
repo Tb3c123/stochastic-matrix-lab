@@ -127,8 +127,8 @@ def evaluate_genome_fast(
     m6_score = sum(5_000_000.0 * (1.0 + 3.0 * math.exp(-0.06 * (total_draws - 1 - d_i))) for d_i in m6_draws)
     ref_k = 20.0 if is_power else 18.0
     sharp = lambda pk: max(0.35, min(1.8, (ref_k / max(12, pk)) ** 2))
-    funnel_6_pts = sum(14_000.0 * sharp(pk) for pk in recent_funnel_6.values()) + sum(4_500.0 * sharp(pk) for pk in funnel_6_best_k.values())
-    bridge_5_pts = (uniq_rec_m5 * 4_000.0) + (uniq_m5 * 1_200.0)
+    funnel_6_pts = sum(18_000.0 * sharp(pk) for pk in recent_funnel_6.values()) + sum(6_000.0 * sharp(pk) for pk in funnel_6_best_k.values())
+    bridge_5_pts = min(18_000.0, (uniq_rec_m5 * 2_500.0) + (uniq_m5 * 750.0))
     fitness = round(m6_score + funnel_6_pts + bridge_5_pts + (len(m4_draws) * 120.0) + (m3 * 5.0) + funnel_score, 2)
     return {
         "genome": genome, "fitness": fitness, "winning_draws": win_6_cnt, "draws_total": total_draws,

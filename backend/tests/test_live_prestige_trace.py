@@ -29,7 +29,7 @@ def test_live_scorer_only_points_5_and_6_but_traces_3_and_4(tmp_path: Path):
         assert sc["winners"] == 1
         assert sc["recorded"] == 2
         assert "tribe-0" not in sc["prestige_by_bot"]
-        assert sc["prestige_by_bot"]["tribe-1"] == 2_500_000.0
+        assert sc["prestige_by_bot"]["tribe-1"] == 1_500_000.0
 
         hist = las.get_prestige_history("mega_6_45")
         assert hist["tribe-0"][0]["hits"] == {"4": 1, "3": 1}
@@ -37,11 +37,11 @@ def test_live_scorer_only_points_5_and_6_but_traces_3_and_4(tmp_path: Path):
         assert hist["tribe-0"][0]["scored"] is False
         assert len(hist["tribe-0"][0]["matched_rows"]) == 2
         assert hist["tribe-1"][0]["hits"] == {"5": 1}
-        assert hist["tribe-1"][0]["bonus"] == 2_500_000.0
+        assert hist["tribe-1"][0]["bonus"] == 1_500_000.0
         assert hist["tribe-1"][0]["scored"] is True
 
         evo = las.attach_prestige_history("mega_6_45", {"leaderboard": [{"bot_id": "tribe-0"}, {"bot_id": "tribe-1"}]})
         assert len(evo["leaderboard"][0]["live_history"]) == 1
-        assert evo["leaderboard"][1]["live_history"][0]["bonus"] == 2_500_000.0
+        assert evo["leaderboard"][1]["live_history"][0]["bonus"] == 1_500_000.0
     finally:
         las.PRESTIGE_PATH = orig

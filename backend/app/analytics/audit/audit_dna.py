@@ -37,35 +37,35 @@ def audit_span_dna_special(
     max_per_decade = max(decade_list.count(d) for d in set(decade_list)) if decade_list else 0
     anti_crowd_cnt = sum(1 for n in sorted_nums if n > 31)
 
-    if ac_value == 10:
-        pros.append("Độ phức tạp số học AC-Value đạt đỉnh tuyệt đối 10/10 (15/15 khoảng cách đôi hoàn toàn độc nhất), chuẩn Entropy của Giải Độc Đắc.")
+    if ac_value >= 9:
+        pros.append(f"Độ phức tạp số học AC-Value rất cao ({ac_value}/10), chuẩn Entropy Giải Độc Đắc.")
         score_delta += 4.0
-    elif ac_value == 9:
-        pros.append("Độ phức tạp số học AC-Value rất cao (9/10, 14/15 khoảng cách đôi khác biệt), không bị trùng nhịp cấp số cộng.")
+    elif ac_value >= 7:
+        pros.append(f"Độ phức tạp số học AC-Value đạt chuẩn ({ac_value}/10), phân bố khoảng cách tự nhiên.")
         score_delta += 2.0
     else:
-        cons.append(f"Chỉ số phức tạp AC-Value = {ac_value}/10 (< 9): Tồn tại nhiều khoảng cách cặp bị lặp lại đối xứng, khó đạt chuẩn Giải Độc Đắc 6/6.")
+        cons.append(f"Chỉ số phức tạp AC-Value = {ac_value}/10 (< 7): Khoảng cách cặp bị lặp đối xứng, khó nổ Jackpot 6/6.")
         score_delta -= 4.0
 
-    if primes_count in (2, 3):
-        pros.append(f"Chứa đúng {primes_count} số nguyên tố — trùng khớp vùng đỉnh xác suất nổ Jackpot 6/6.")
+    if primes_count in (1, 2, 3, 4):
+        pros.append(f"Chứa {primes_count} số nguyên tố — nằm trong dải phân vị tự nhiên của Jackpot 6/6.")
     else:
-        cons.append(f"Số lượng số nguyên tố ({primes_count} số) lệch khỏi chuẩn vàng Độc Đắc (chuẩn là 2 hoặc 3 số nguyên tố).")
+        cons.append(f"Số lượng số nguyên tố ({primes_count} số) lệch khỏi dải chuẩn (1 đến 4 số nguyên tố).")
 
-    if distinct_last_digits >= 5:
-        pros.append(f"Đa dạng đuôi số Modulo-10 ({distinct_last_digits}/6 đuôi khác nhau), tránh hiệu ứng co cụm hàng đơn vị.")
+    if distinct_last_digits >= 4:
+        pros.append(f"Đa dạng đuôi số Modulo-10 ({distinct_last_digits}/6 đuôi khác nhau), tránh co cụm hàng đơn vị.")
     else:
         cons.append(f"Trùng lặp nhiều đuôi số hàng đơn vị (chỉ có {distinct_last_digits}/6 đuôi khác nhau).")
 
-    if low_count == 3:
-        pros.append(f"Cân bằng hoàn hảo Nửa Dưới / Nửa Trên bàn cờ ({low_high_str}, mốc {mid_point}).")
+    if low_count in (2, 3, 4):
+        pros.append(f"Cân bằng tự nhiên Nửa Dưới / Nửa Trên bàn cờ ({low_high_str}, mốc {mid_point}).")
     else:
-        cons.append(f"Tỷ lệ Nửa Dưới / Nửa Trên ({low_high_str}) chưa đạt mức đối xứng tuyệt đối 3 Thấp : 3 Cao của chuẩn Độc Đắc.")
+        cons.append(f"Tỷ lệ Nửa Dưới / Nửa Trên ({low_high_str}) lệch sâu khỏi dải phổ biến (2:4 đến 4:2).")
 
-    if anti_crowd_cnt >= 2:
-        pros.append(f"Có {anti_crowd_cnt} số lớn (> 31) nằm ngoài vùng ngày sinh, giúp bảo toàn trọn vẹn giá trị Giải Độc Đắc không bị chia nhỏ.")
+    if anti_crowd_cnt >= 1:
+        pros.append(f"Có {anti_crowd_cnt} số lớn (> 31) ngoài vùng ngày sinh, giảm nguy cơ chia nhỏ Jackpot.")
     elif major_risk_count + risks == 0:
-        cons.append(f"Chỉ có {anti_crowd_cnt} số > 31: Bộ số tập trung nhiều ở vùng ngày sinh (01–31), tiềm ẩn rủi ro phải chia nhỏ Jackpot với nhiều người nếu trúng.")
+        cons.append("Không có số > 31: Bộ số dồn hoàn toàn vào vùng ngày sinh (01–31), dễ trùng vé số đông.")
 
     if is_power and special_number:
         if special_number not in sorted_nums:

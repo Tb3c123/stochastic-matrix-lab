@@ -88,7 +88,7 @@ def select_diverse_dynasties(
     chosen_by_tribe: Dict[str, Dict[str, Any]] = {}
     m6_bucket_counts: Dict[frozenset, int] = {}
     outsiders: List[Dict[str, Any]] = []
-    max_same_m6 = max(3, survivor_cap // 2)
+    max_same_m6 = max(2, survivor_cap // 4)
 
     for b in ranked:
         sig = genome_signature(b["genome"])
@@ -138,9 +138,12 @@ def select_diverse_dynasties(
                 n_mk = frozenset(_bot_m6_set(nb))
                 if n_mk:
                     m6_bucket_counts[n_mk] = m6_bucket_counts.get(n_mk, 0) + 1
-                t_idx = next(i for i in range(survivor_cap + 64) if not any(d.get("tribe_id") == f"tribe-{i}" for d in dynasties))
-                tid = f"tribe-{t_idx}"
-                dynasties.append({**nb, "bot_id": tid, "tribe_id": tid, "bot_name": tribe_label(t_idx), "age": 1, "live_prestige": float(pmap.get(tid, 0.0))})
+                orig_tid = str(nb.get("tribe_id") or "")
+                keep_orig = orig_tid.startswith("tribe-") and not any(d.get("tribe_id") == orig_tid for d in dynasties)
+                tid = orig_tid if keep_orig else f"tribe-{next(i for i in range(survivor_cap + 64) if not any(d.get('tribe_id') == f'tribe-{i}' for d in dynasties))}"
+                t_idx = int(tid.split("-")[1]) if tid.split("-")[1].isdigit() else 0
+                new_age = tribe_ages.get(tid, int(nb.get("age", 1))) + 1 if keep_orig else 1
+                dynasties.append({**nb, "bot_id": tid, "tribe_id": tid, "bot_name": tribe_label(t_idx), "age": new_age, "live_prestige": float(pmap.get(tid, 0.0))})
 
     survivors = sorted(dynasties[:survivor_cap], key=bot_merit_key, reverse=True)
     return survivors, max(0, len(ranked) - len(survivors))

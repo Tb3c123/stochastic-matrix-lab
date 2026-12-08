@@ -72,8 +72,10 @@ def compute_hazard_lateness_scores(
 def compute_lag1_markov_scores(
     draws: List[Dict[str, Any]],
     max_num: int = 45,
+    decay: float = 0.98,
+    alpha: float = 4.0,
 ) -> Dict[int, float]:
-    """Estimate Laplace-smoothed Lag-1 Markov transition P(j in D_t | i in D_{t-1})."""
+    """Estimate time-decayed Dirichlet-smoothed Lag-1 Markov transition P(j in D_t | i in D_{t-1})."""
     if len(draws) < 2:
         return {n: 0.5 for n in range(1, max_num + 1)}
 
@@ -82,13 +84,14 @@ def compute_lag1_markov_scores(
     trans: Dict[int, Dict[int, float]] = {i: {} for i in range(1, max_num + 1)}
 
     for t in range(1, len(draws)):
+        w = decay ** (len(draws) - 1 - t)
         prev_nums = [x for x in draws[t - 1].get("winning_numbers", []) if 1 <= x <= max_num]
         curr_nums = [y for y in draws[t].get("winning_numbers", []) if 1 <= y <= max_num]
         for i in prev_nums:
-            src_counts[i] += 1.0
+            src_counts[i] += w
             row = trans[i]
             for j in curr_nums:
-                row[j] = row.get(j, 0.0) + 1.0
+                row[j] = row.get(j, 0.0) + w
 
     last_draw = [x for x in draws[-1].get("winning_numbers", []) if 1 <= x <= max_num]
     if not last_draw:
@@ -96,7 +99,7 @@ def compute_lag1_markov_scores(
 
     cond_scores: Dict[int, float] = {}
     for j in range(1, max_num + 1):
-        prob_sum = sum((trans[i].get(j, 0.0) + base_p) / (src_counts[i] + 1.0) for i in last_draw)
+        prob_sum = sum((trans[i].get(j, 0.0) + alpha * base_p) / (src_counts[i] + alpha) for i in last_draw)
         cond_scores[j] = prob_sum / len(last_draw)
     return _min_max_norm(cond_scores)
 

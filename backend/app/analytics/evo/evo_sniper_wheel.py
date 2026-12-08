@@ -87,3 +87,38 @@ def sniper_closure_row(
             if chosen_cnt < 5 or trial not in all_masks:
                 chosen_mask, chosen_cnt = trial, chosen_cnt + 1
     return chosen_mask
+
+
+def covering_outer_row(
+    funnel: List[int], full_ranked: List[int], all_masks: List[int], stride: int, offset: int,
+) -> int:
+    """Bridge 3 core funnel balls with 3 outer-band balls (rank pk..pk+14) to prevent blind-spot misses."""
+    n_len = len(funnel)
+    outer = full_ranked[n_len:min(len(full_ranked), n_len + 14)]
+    if len(outer) < 3:
+        outer = full_ranked
+    chosen_mask = chosen_cnt = 0
+    for i in range(n_len * 2):
+        if chosen_cnt >= 3:
+            break
+        cand = funnel[(offset * 2 + i * stride) % n_len]
+        if not ((chosen_mask >> cand) & 1):
+            chosen_mask |= (1 << cand)
+            chosen_cnt += 1
+    o_step = max(2, stride // 2)
+    for j in range(len(outer) * 2):
+        if chosen_cnt == 6:
+            break
+        cand = outer[(offset + j * o_step) % len(outer)]
+        if not ((chosen_mask >> cand) & 1):
+            trial = chosen_mask | (1 << cand)
+            if chosen_cnt < 5 or trial not in all_masks:
+                chosen_mask, chosen_cnt = trial, chosen_cnt + 1
+    for cand in full_ranked:
+        if chosen_cnt == 6:
+            break
+        if not ((chosen_mask >> cand) & 1):
+            trial = chosen_mask | (1 << cand)
+            if chosen_cnt < 5 or trial not in all_masks:
+                chosen_mask, chosen_cnt = trial, chosen_cnt + 1
+    return chosen_mask

@@ -5,7 +5,7 @@ services:
     image: stochastic-matrix-lab-backend:latest
     container_name: vietlot-backend
     restart: unless-stopped
-    cpus: 0.35
+    cpus: 0.85
     ports:
       - target: 8000
         published: "8088"
@@ -14,7 +14,7 @@ services:
       DATABASE_URL: sqlite+aiosqlite:///./data/vietlot.db
       API_V1_STR: /api/v1
       CORS_ORIGINS: "*"
-      BUILD_REV: "2026-12-08-r1"
+      BUILD_REV: "2026-12-08-r2"
     labels:
       icon: https://cdn.jsdelivr.net/gh/IceWhaleTech/CasaOS-AppStore@main/Apps/Grafana/icon.png
     volumes:
@@ -34,7 +34,7 @@ services:
         protocol: tcp
     environment:
       NEXT_PUBLIC_API_URL: ""
-      BUILD_REV: "2026-12-08-r1"
+      BUILD_REV: "2026-12-08-r2"
     labels:
       icon: https://cdn.jsdelivr.net/gh/IceWhaleTech/CasaOS-AppStore@main/Apps/Grafana/icon.png
     depends_on:

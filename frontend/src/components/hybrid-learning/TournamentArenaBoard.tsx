@@ -25,7 +25,7 @@ export const TournamentArenaBoard: React.FC<{
           <div className="flex flex-wrap items-center gap-2 mb-1.5">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase bg-slate-100 text-slate-800 border border-slate-300">
               <Dna className={`w-3.5 h-3.5 text-slate-600 ${evo.running ? "animate-spin" : ""}`} />
-              Đội Hình {squadSz} Đấu Sĩ ({squadSz >= 30 ? "Đại Quân Đêm" : "Tinh Nhuệ Ngày"}) • Đời #{evo.generation?.toLocaleString()}
+              Đội Hình {squadSz} Đấu Sĩ ({squadSz >= 36 ? "Đại Quân Đêm" : "Tinh Nhuệ Ngày"}) • Đời #{evo.generation?.toLocaleString()}
             </span>
             <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-red-50 text-red-700 border border-red-200">
               Đã loại {Number(evo.total_culled || 0).toLocaleString()} cá thể yếu
@@ -49,8 +49,8 @@ export const TournamentArenaBoard: React.FC<{
             {evo.mode === "draw_standby" || isDrawLocked
               ? "⏸️ Tạm Nghỉ Chờ Xổ (0% CPU)"
               : evo.mode === "night_boost" || evo.mode === "night_cooldown"
-                ? "🌙 36 Quân Đêm (00:30–07:00)"
-                : "🍃 12 Quân Tiết Kiệm Ngày (Nhịp 4.2s)"}
+                ? "🌙 48 Quân Đêm (00:30–07:00)"
+                : "⚡ 20 Quân Ngày Tối Ưu (Nhịp 1.5s)"}
           </b>{" "}
           • Vua: <b className="text-amber-800">v{evo.champion_version || 1}</b>
         </div>
@@ -99,7 +99,7 @@ export const TournamentArenaBoard: React.FC<{
             +{Number(evo.live_prestige || 0).toLocaleString()}
           </div>
           <span className="text-[11px] text-slate-600">
-            Chỉ cộng điểm 5/6 (+2.5M) &amp; 6/6 (+15M) lúc 18:35 (x0.85/kỳ); 3/6–4/6 chỉ ghi nhận lịch sử (+0đ)
+            Chỉ cộng điểm 5/6 (+1.5M) &amp; 6/6 (+15M) lúc 18:35 (x0.85/kỳ); 3/6–4/6 chỉ ghi nhận lịch sử (+0đ)
           </span>
         </div>
       </div>
@@ -115,7 +115,7 @@ export const TournamentArenaBoard: React.FC<{
                 <th className="py-2.5 px-3">Nổ Kỳ Gần Nhất</th>
                 <th className="py-2.5 px-3">Tổng {monthsLabel}</th>
                 <th className="py-2.5 px-3">Phễu 6/6 • 5/6</th>
-                <th className="py-2.5 px-3" title="Chỉ cộng điểm 5/6 (+2.5M) & 6/6 (+15M) trên 20 dãy snapshot 18:35; 3/6 & 4/6 chỉ ghi nhận lịch sử (+0đ)">Thực Chiến 18:35 ⓘ</th>
+                <th className="py-2.5 px-3" title="Chỉ cộng điểm 5/6 (+1.5M) & 6/6 (+15M) trên 20 dãy snapshot 18:35; 3/6 & 4/6 chỉ ghi nhận lịch sử (+0đ)">Thực Chiến 18:35 ⓘ</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200 font-mono">

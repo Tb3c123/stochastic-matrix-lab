@@ -24,7 +24,7 @@ def evaluate_jackpot_dna_gates(game_code: str, numbers: List[int]) -> Dict[str, 
         return {"passed_count": 0, "total_gates": 8, "is_perfect_dna": False, "gates": {}}
 
     sum_val = sum(nums)
-    gauss_min, gauss_max = (140, 185) if is_power else (120, 160)
+    gauss_min, gauss_max = (128, 208) if is_power else (104, 172)
     even_cnt = sum(1 for n in nums if n % 2 == 0)
     ac_val = compute_ac_value(nums)
     primes_cnt = sum(1 for n in nums if n in PRIMES_SET)
@@ -37,17 +37,17 @@ def evaluate_jackpot_dna_gates(game_code: str, numbers: List[int]) -> Dict[str, 
     has_triplet = any(nums[i + 1] - nums[i] == 1 and nums[i + 2] - nums[i + 1] == 1 for i in range(4))
     anti_crowd_cnt = sum(1 for n in nums if n > 31)
     span = nums[-1] - nums[0]
-    min_span = 30 if is_power else 25
+    min_span = 26 if is_power else 20
 
     gates = {
         "gauss_sum": gauss_min <= sum_val <= gauss_max,
         "parity": even_cnt in (2, 3, 4),
-        "ac_value": ac_val >= 9,
-        "primes": primes_cnt in (2, 3),
-        "last_digits": distinct_tails >= 5,
-        "low_high": low_cnt == 3,
-        "spread_no_triplet": decades_cnt >= 4 and max_per_decade <= 2 and not has_triplet,
-        "anti_crowd_span": anti_crowd_cnt >= 2 and span >= min_span,
+        "ac_value": ac_val >= 7,
+        "primes": primes_cnt in (1, 2, 3, 4),
+        "last_digits": distinct_tails >= 4,
+        "low_high": low_cnt in (2, 3, 4),
+        "spread_no_triplet": decades_cnt >= 3 and max_per_decade <= 3 and not has_triplet,
+        "anti_crowd_span": anti_crowd_cnt >= 1 and span >= min_span,
     }
     passed = sum(1 for ok in gates.values() if ok)
     return {
@@ -68,7 +68,7 @@ def score_candidate_dna(
     dna = evaluate_jackpot_dna_gates(game_code, candidate)
     passed = dna["passed_count"]
     is_power = game_code == "power_6_55"
-    target_mid, sigma = (167.0, 18.0) if is_power else (139.0, 15.0)
+    target_mid, sigma = (168.0, 28.0) if is_power else (138.0, 24.0)
     s_val = dna.get("sum", target_mid)
 
     gauss_density = math.exp(-((s_val - target_mid) ** 2) / (2.0 * (sigma ** 2)))
