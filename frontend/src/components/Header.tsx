@@ -1,8 +1,4 @@
-"use client";
-
-import React, { useState } from "react";
-import { Bell } from "lucide-react";
-import { TelegramAlertModal } from "./home/TelegramAlertModal";
+import React from "react";
 
 interface HeaderProps {
   selectedGame: string;
@@ -23,10 +19,7 @@ export const Header: React.FC<HeaderProps> = ({
   onSelectGame,
   activeTab,
   onSelectTab,
-}) => {
-  const [tgOpen, setTgOpen] = useState(false);
-  return (
-  <>
+}) => (
   <header className="border-b border-slate-200 bg-white/95 backdrop-blur-sm sticky top-0 z-40">
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
       <div
@@ -66,15 +59,7 @@ export const Header: React.FC<HeaderProps> = ({
         ))}
       </nav>
 
-      <div className="flex items-center gap-2 shrink-0">
-        <button
-          onClick={() => setTgOpen(true)}
-          title="Cảnh báo Telegram 5/6 & 6/6"
-          className="p-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 cursor-pointer transition-colors"
-        >
-          <Bell className="w-4 h-4" />
-        </button>
-        <div className="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200 shrink-0">
+      <div className="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200 shrink-0">
         <button
           onClick={() => onSelectGame("mega_6_45")}
           className={`px-3 sm:px-4 py-1.5 text-xs sm:text-sm font-bold rounded-lg transition-colors cursor-pointer ${
@@ -95,11 +80,7 @@ export const Header: React.FC<HeaderProps> = ({
         >
           Power 6/55
         </button>
-        </div>
       </div>
     </div>
   </header>
-  <TelegramAlertModal open={tgOpen} onClose={() => setTgOpen(false)} />
-  </>
-  );
-};
+);

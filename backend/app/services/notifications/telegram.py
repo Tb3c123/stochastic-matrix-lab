@@ -78,7 +78,7 @@ async def send_telegram_message(text: str, dedupe_key: Optional[str] = None) -> 
             return {"sent": True}
         return {"sent": False, "reason": f"http_{resp.status_code}"}
     except Exception as exc:
-        return {"sent": False, "reason": str(exc)}
+        return {"sent": False, "reason": type(exc).__name__}
 
 
 async def notify_live_jackpot_hit(
