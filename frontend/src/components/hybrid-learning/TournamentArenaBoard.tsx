@@ -1,6 +1,6 @@
 import React from "react";
 import { Trophy, Flame, Crosshair, Dna, Lock, Zap } from "lucide-react";
-
+import { PrestigeTraceCell } from "./PrestigeTraceCell";
 const MEDALS = ["🥇", "🥈", "🥉", "#4", "#5", "#6"];
 
 export const TournamentArenaBoard: React.FC<{
@@ -99,7 +99,7 @@ export const TournamentArenaBoard: React.FC<{
             +{Number(evo.live_prestige || 0).toLocaleString()}
           </div>
           <span className="text-[11px] text-slate-600">
-            Chấm trên 20 dãy snapshot của gia tộc lúc 18:35 (độc lập 4 vé Hội đồng; x0.85/kỳ)
+            Chỉ cộng điểm 5/6 (+2.5M) &amp; 6/6 (+15M) lúc 18:35 (x0.85/kỳ); 3/6–4/6 chỉ ghi nhận lịch sử (+0đ)
           </span>
         </div>
       </div>
@@ -115,7 +115,7 @@ export const TournamentArenaBoard: React.FC<{
                 <th className="py-2.5 px-3">Nổ Kỳ Gần Nhất</th>
                 <th className="py-2.5 px-3">Tổng {monthsLabel}</th>
                 <th className="py-2.5 px-3">Phễu 6/6 • 5/6</th>
-                <th className="py-2.5 px-3" title="Uy tín chấm trên 20 dãy snapshot của từng gia tộc lúc 18:35 (tách biệt với 4 vé Hội đồng trong Sổ Vé)">Thực Chiến 18:35 ⓘ</th>
+                <th className="py-2.5 px-3" title="Chỉ cộng điểm 5/6 (+2.5M) & 6/6 (+15M) trên 20 dãy snapshot 18:35; 3/6 & 4/6 chỉ ghi nhận lịch sử (+0đ)">Thực Chiến 18:35 ⓘ</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200 font-mono">
@@ -137,7 +137,7 @@ export const TournamentArenaBoard: React.FC<{
                   </td>
                   <td className="py-2.5 px-3 text-emerald-800 font-semibold">{b.winning_draws}/{b.draws_total} kỳ 6/6</td>
                   <td className="py-2.5 px-3 text-slate-700"><b className="text-amber-800">{b.funnel_6_draws ?? 0}</b> phễu 6 • {b.match_5 ?? 0} (5/6)</td>
-                  <td className="py-2.5 px-3 text-blue-800 font-semibold">+{Number(b.live_prestige || 0).toLocaleString()}</td>
+                  <PrestigeTraceCell livePrestige={b.live_prestige} history={b.live_history} />
                 </tr>
               ))}
             </tbody>

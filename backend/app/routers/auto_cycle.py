@@ -8,6 +8,7 @@ from app.models.ticket import SavedTicket
 from app.schemas.common import ResponseEnvelope, ErrorDetail
 from app.analytics.hybrid.bandit import compute_ucb1_arm_scores
 from app.services.hunt_jackpot_champion import read_hunter_status
+from app.services.live_arena_scorer import attach_prestige_history
 from app.services.arena_log_store import get_arena_logs
 from app.services.thermal_pacing import get_draw_standby_info
 from app.services.api_cache import get_cached, set_cached, invalidate_game_cache
@@ -82,7 +83,7 @@ def _build_latest_tickets_batch(
 
 @router.get("/status", response_model=ResponseEnvelope)
 async def get_auto_cycle_status(game_code: str = Query("mega_6_45"), db: AsyncSession = Depends(get_db_session)):
-    evo_info = read_hunter_status().get(game_code)
+    evo_info = attach_prestige_history(game_code, read_hunter_status().get(game_code))
     champ_ver = (evo_info or {}).get("champion_version", 0)
     standby = get_draw_standby_info(game_code, (evo_info or {}).get("latest_draw_date", ""))
     cache_key = f"{game_code}::v{champ_ver}"
@@ -118,7 +119,7 @@ async def get_auto_cycle_status(game_code: str = Query("mega_6_45"), db: AsyncSe
 
 @router.post("/run-now", response_model=ResponseEnvelope)
 async def run_auto_cycle_now(game_code: str = Query("mega_6_45"), db: AsyncSession = Depends(get_db_session)):
-    evo_info = read_hunter_status().get(game_code) or {}
+    evo_info = attach_prestige_history(game_code, read_hunter_status().get(game_code)) or {}
     if get_draw_standby_info(game_code, evo_info.get("latest_draw_date", ""))["locked"]:
         return ResponseEnvelope(success=False, error=ErrorDetail(code="DRAW_CUTOFF_LOCKED", message="Đã khóa bộ số cuối lúc 16:30 để mua vé & chờ kết quả quay thưởng."))
     result = await execute_auto_cycle_pipeline(db, game_code)
