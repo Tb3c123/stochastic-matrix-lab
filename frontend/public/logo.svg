@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="waveFlow" x1="14" y1="46" x2="48" y2="17" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0EA5E9"/>
+      <stop offset="100%" stop-color="#10B981"/>
+    </linearGradient>
+    <mask id="crescentMaskA">
+      <rect width="64" height="64" fill="#FFFFFF"/>
+      <circle cx="20.4" cy="16.5" r="4.8" fill="#000000"/>
+    </mask>
+  </defs>
+  <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="14.5" fill="#0F172A" stroke="#1E293B" stroke-width="1.5"/>
+  <g fill="#38BDF8" opacity="0.24">
+    <circle cx="17" cy="31" r="1.6"/>
+    <circle cx="31" cy="18" r="1.6"/>
+    <circle cx="46" cy="46" r="1.6"/>
+  </g>
+  <circle cx="18" cy="18.5" r="5.6" fill="#E0F2FE" mask="url(#crescentMaskA)"/>
+  <path d="M14 45 Q17.5 36 21 35 T29 41 T36 29 T43.5 31.5 T47.5 17.5"
+        stroke="url(#waveFlow)" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+  <circle cx="47.5" cy="17.5" r="7.0" stroke="#FDE68A" stroke-width="1.1" opacity="0.55"/>
+  <circle cx="14" cy="45" r="3.6" fill="#0EA5E9"/>
+  <circle cx="21" cy="35" r="3.6" fill="#10B981"/>
+  <circle cx="29" cy="41" r="3.6" fill="#0EA5E9"/>
+  <circle cx="36" cy="29" r="3.6" fill="#10B981"/>
+  <circle cx="43.5" cy="31.5" r="3.6" fill="#0EA5E9"/>
+  <circle cx="47.5" cy="17.5" r="4.8" fill="#F59E0B"/>
+</svg>

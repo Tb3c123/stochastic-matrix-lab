@@ -17,7 +17,7 @@ services:
       - API_V1_STR=/api/v1
       - CORS_ORIGINS=*
     labels:
-      icon: https://cdn.jsdelivr.net/gh/IceWhaleTech/CasaOS-AppStore@main/Apps/Grafana/icon.png
+      icon: https://raw.githubusercontent.com/Tb3c123/stochastic-matrix-lab/main/frontend/public/icon.png
     volumes:
       - backend_data:/app/data
     healthcheck:
@@ -52,7 +52,7 @@ services:
     environment:
       - NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL:-}
     labels:
-      icon: https://cdn.jsdelivr.net/gh/IceWhaleTech/CasaOS-AppStore@main/Apps/Grafana/icon.png
+      icon: https://raw.githubusercontent.com/Tb3c123/stochastic-matrix-lab/main/frontend/public/icon.png
     depends_on:
       backend:
         condition: service_healthy
@@ -86,7 +86,7 @@ x-casaos:
   description:
     en_us: "Vietlott Analytics, 8/8 Jackpot DNA & UCB1 Bandit AI Platform"
   hostname: ""
-  icon: https://cdn.jsdelivr.net/gh/IceWhaleTech/CasaOS-AppStore@main/Apps/Grafana/icon.png
+  icon: https://raw.githubusercontent.com/Tb3c123/stochastic-matrix-lab/main/frontend/public/icon.png
   index: /
   is_uncontrolled: false
   main: frontend

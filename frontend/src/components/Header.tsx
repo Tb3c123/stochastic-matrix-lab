@@ -1,5 +1,4 @@
 import React from "react";
-import { Sparkles } from "lucide-react";
 
 interface HeaderProps {
   selectedGame: string;
@@ -27,9 +26,13 @@ export const Header: React.FC<HeaderProps> = ({
         className="flex items-center gap-2.5 shrink-0 cursor-pointer"
         onClick={() => onSelectTab("ai_arena")}
       >
-        <div className="w-9 h-9 rounded-xl bg-red-700 flex items-center justify-center">
-          <Sparkles className="w-5 h-5 text-white" />
-        </div>
+        <img
+          src="/logo.svg"
+          alt="Stochastic Matrix Lab"
+          width={36}
+          height={36}
+          className="w-9 h-9 rounded-xl shadow-sm shrink-0"
+        />
         <div>
           <span className="text-lg font-extrabold tracking-tight text-slate-900">
             VIETLOTT AI
