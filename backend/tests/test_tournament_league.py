@@ -102,12 +102,12 @@ def test_draw_freeze_and_elastic_schedule():
     assert is_upcoming_draw_locked("mega_6_45", wed_1635, "2026-11-22") is True
     assert is_upcoming_draw_locked("mega_6_45", wed_1838, "2026-11-25") is False
     assert is_night_boost_window(t_0030) is True
-    assert get_target_squad_size(t_0030) == 48
-    assert get_target_squad_size(t_0700) == 20
+    assert get_target_squad_size(t_0030) == 64
+    assert get_target_squad_size(t_0700) == 24
     assert resolve_horizon_days("mega_6_45", 0) == 270
     assert resolve_horizon_days("power_6_55", 0) == 365
-    assert compute_thermal_pacing(0, 5, 10.0, t_0700, total_6_draws=1) == ("warmup", 0.05)
-    assert compute_thermal_pacing(2, 99999, 500.0, t_0700, total_6_draws=20) == ("day_eco", 1.5)
+    assert compute_thermal_pacing(0, 5, 10.0, t_0700, total_6_draws=1) == ("warmup", 0.01)
+    assert compute_thermal_pacing(2, 99999, 500.0, t_0700, total_6_draws=20) == ("day_eco", 0.35)
 
 
 @pytest.mark.asyncio

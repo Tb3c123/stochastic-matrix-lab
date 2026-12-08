@@ -1,7 +1,7 @@
 import random
 from typing import Any, Dict, List, Optional, Tuple
 from app.analytics.evo.evo_wheel import STRIDE_CHOICES, make_specialist_head
-from app.analytics.evo.evo_engine import evaluate_genome_fast, mutate_genome, mutate_head
+from app.analytics.evo.evo_engine import evaluate_population_fast, mutate_genome, mutate_head
 from app.analytics.evo.lineage_guard import bot_merit_key, select_diverse_dynasties, tribe_label
 
 ARCHETYPE_SEEDS: List[Tuple[str, Dict[str, Any]]] = [
@@ -57,7 +57,7 @@ def crossover_gladiators(
     tid = pa.get("tribe_id") or f"tribe-{idx % 6}"
     heads_a = ga.get("heads") or [make_specialist_head(ga, max_num=max_num, rng=r) for _ in range(4)]
     heads_b = gb.get("heads") or [make_specialist_head(gb, max_num=max_num, rng=r) for _ in range(4)]
-    sigma = 0.06 if stagnation_gens < 10 else (0.15 if stagnation_gens >= 300 else 0.11)
+    sigma = 0.06 if stagnation_gens < 10 else (0.15 if stagnation_gens >= 150 else 0.11)
 
     chosen_heads: List[Dict[str, Any]] = []
     has_funnel_6 = int((pa.get("eval") or {}).get("funnel_6_draws", 0)) > 0 or int((pa.get("eval") or {}).get("match_5", 0)) > 0
@@ -83,9 +83,7 @@ def run_tournament_generation(
 ) -> Dict[str, Any]:
     r = rng or random.SystemRandom()
     next_size = max(8, target_pop_size or len(population))
-    for bot in population:
-        if bot.get("eval") is None:
-            bot["eval"] = evaluate_genome_fast(bot["genome"], tensors, max_num=max_num, is_power=is_power)
+    evaluate_population_fast(population, tensors, max_num=max_num, is_power=is_power, include_traces=False)
 
     ranked = sorted(population, key=lambda b: bot_merit_key(b, prestige_map), reverse=True)
     elites, culled_count = select_diverse_dynasties(ranked, next_size, r, prestige_map=prestige_map)
@@ -103,7 +101,7 @@ def run_tournament_generation(
     while len(next_pop) < next_size - scout_slots:
         c_i += 1
         pa = elites[(generation + c_i - 1) % len(elites)]
-        if stagnation_gens >= 300 and c_i % 2 == 0:
+        if stagnation_gens >= 150 and c_i % 2 == 0:
             _, tmpl = r.choice(ARCHETYPE_SEEDS)
             pb = {"genome": mutate_genome(tmpl, sigma=0.14, max_num=max_num, rng=r)}
         else:

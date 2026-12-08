@@ -14,7 +14,7 @@ services:
       DATABASE_URL: sqlite+aiosqlite:///./data/vietlot.db
       API_V1_STR: /api/v1
       CORS_ORIGINS: "*"
-      BUILD_REV: "2026-12-08-r3"
+      BUILD_REV: "2026-12-08-r7"
     labels:
       icon: https://raw.githubusercontent.com/Tb3c123/stochastic-matrix-lab/main/frontend/public/icon.png
     volumes:

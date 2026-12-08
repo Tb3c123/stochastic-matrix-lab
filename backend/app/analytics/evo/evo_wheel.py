@@ -46,13 +46,16 @@ def compute_pair_affinity_scores(draws: List[Dict[str, Any]], max_num: int, deca
 
 
 def build_feature_step(hist: List[Dict[str, Any]], max_num: int, is_power: bool) -> Dict[str, Any]:
+    sp_scores = compute_special_ball_scores(hist) if is_power else {}
+    sp_ranked = sorted(range(1, 56), key=lambda n: (sp_scores.get(n, 0.5), -n), reverse=True) if is_power else []
     return {
         "ewma": compute_ewma_hot_posterior(hist, max_num=max_num, decay=0.95),
         "ewma_fast": compute_ewma_hot_posterior(hist[-15:] or hist, max_num=max_num, decay=0.82),
         "hazard": compute_hazard_lateness_scores(hist, max_num=max_num),
         "markov": compute_lag1_markov_scores(hist, max_num=max_num),
         "pair": compute_pair_affinity_scores(hist, max_num=max_num),
-        "sp_scores": compute_special_ball_scores(hist) if is_power else {},
+        "sp_scores": sp_scores,
+        "sp_ranked": sp_ranked,
     }
 
 
@@ -100,7 +103,7 @@ def build_deterministic_rows(
     heads = genome.get("heads") or [
         {"wh": genome.get("w_hot", 0.25), "wf": genome.get("w_hot_fast", 0.18), "wl": genome.get("w_lateness", 0.35), "wm": genome.get("w_markov", 0.22), "wpr": genome.get("w_pair", 0.16), "pool_k": 20, "stride": 5, "offset": 0}
     ]
-    sp_ranked = sorted(range(1, 56), key=lambda n: (step["sp_scores"].get(n, 0.5), -n), reverse=True) if is_power else []
+    sp_ranked = step.get("sp_ranked") or (sorted(range(1, 56), key=lambda n: (step["sp_scores"].get(n, 0.5), -n), reverse=True) if is_power else [])
     row_masks: List[int] = []
     sp_picks: List[Optional[int]] = []
 

@@ -6,6 +6,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, Optional
 from app.analytics.evo.evo_engine import precompute_window_tensors
+from app.analytics.evo.rust_bridge import build_period_traces
 from app.analytics.evo.tournament_league import seed_initial_population, run_tournament_generation
 from app.services.evo_persistence import load_game_draws_and_seed, persist_alpha_record
 from app.services.evo_checkpoint import save_season_checkpoint, load_season_checkpoint, clear_season_checkpoint
@@ -30,17 +31,13 @@ def read_hunter_status() -> Dict[str, Any]:
                 pass
     return {}
 
-
 def _flush_status(persist_disk: bool = False) -> None:
     payload = json.dumps(_ACTIVE_STATE, ensure_ascii=False)
     STATUS_PATH.write_text(payload, encoding="utf-8")
     if persist_disk and BACKUP_PATH.parent.exists():
         BACKUP_PATH.write_text(payload, encoding="utf-8")
 
-
-async def hunt_for_game(
-    game_code: str, days_back: int = 0, max_epochs: int = 0, sleep_sec: Optional[float] = None,
-) -> Dict[str, Any]:
+async def hunt_for_game(game_code: str, days_back: int = 0, max_epochs: int = 0, sleep_sec: Optional[float] = None) -> Dict[str, Any]:
     eff_days = resolve_horizon_days(game_code, days_back)
     game, draws, _ = await load_game_draws_and_seed(game_code)
     if not game:
@@ -69,6 +66,7 @@ async def hunt_for_game(
             clear_season_checkpoint(game_code)
             append_arena_log(game_code, "record", 0, "fresh_season", f"🆕 Khởi tranh mùa giải mới 100% sau kỳ #{latest_period} (Xóa trắng đầu số cũ • Chống học vẹt tuyệt đối).", {"champion_name": "Khởi Tạo Mùa Mới", "draws_total": len(tensors)}, persist_disk=True)
     t0 = last_flush = time.monotonic()
+    last_flush_gen = gen
 
     try:
         while infinite or gen < max_epochs:
@@ -82,8 +80,7 @@ async def hunt_for_game(
                         tensors = await asyncio.to_thread(precompute_window_tensors, fresh_draws, game.max_number, eff_days, is_power)
                         clear_season_checkpoint(game_code)
                         population = seed_initial_population(None, pop_size=get_target_squad_size(), max_num=game.max_number, rng=random.SystemRandom())
-                        for b in population:
-                            b["live_prestige"] = prestige_map.get(str(b.get("tribe_id") or ""), 0.0)
+                        for b in population: b["live_prestige"] = prestige_map.get(str(b.get("tribe_id") or ""), 0.0)
                         best_sig, best_m6, stagnation, gen, t0 = (-1, -1, -1.0, -1), (-1, -1), 0, 0, time.monotonic()
                         append_arena_log(game_code, "record", 0, "fresh_season", f"🆕 Khai mạc mùa thi mới hoàn toàn sau kỳ #{latest_period} ({latest_draw_date}) — Toàn bộ Gia Tộc xuất phát lại từ vạch trắng!", {"champion_name": "Mùa Giải Mới", "draws_total": len(tensors)}, persist_disk=True)
                         standby = get_draw_standby_info(game_code, latest_draw_date)
@@ -91,6 +88,8 @@ async def hunt_for_game(
                     if sealed_period != latest_period:
                         eb = sorted([b for b in population if b.get("eval")], key=lambda x: x["eval"]["fitness"], reverse=True)
                         if eb:
+                            if not eb[0]["eval"].get("period_traces"):
+                                eb[0]["eval"]["period_traces"] = build_period_traces(eb[0]["genome"], tensors, game.max_number, is_power)
                             champ_version += 1
                             saved_hist_cnt = (await persist_alpha_record(game_code, gen, eb[0], eb[:4], full_population=population, force_final_seal=True))["saved_history"]
                             append_arena_log(game_code, "standby", gen, "draw_standby", f"🔒 Đã chốt cứng Bộ Số Cuối sau kỳ #{latest_period} (16:30) • Tạm nghỉ chờ kết quả 18:35.", {"champion_name": eb[0]["bot_name"], "winning_draws": eb[0]["eval"]["winning_draws"], "draws_total": len(tensors)}, persist_disk=True)
@@ -113,8 +112,9 @@ async def hunt_for_game(
             log_stats = {"champion_name": champ_bot["bot_name"], "winning_draws": ev["winning_draws"], "draws_total": len(tensors), "recent_6_draws": ev["recent_6_draws"], "recent_total": ev["recent_total"], "latest_6_date": ev["latest_6_date"], "fitness": ev["fitness"], "live_prestige": round(float(champ_bot.get("live_prestige", 0.0))), "top_tribes": [f"{b['bot_name']} ({b['winning_draws']} 6/6 • Phễu6:{b.get('funnel_6_draws', 0)} • {b['age']}đ)" for b in out["leaderboard"][:3]]}
             if qualifies:
                 need_hist = (not infinite) or (cur_m6 > best_m6) or (saved_hist_cnt == 0)
-                best_sig, best_m6, stagnation = cur_sig, max(best_m6, cur_m6), 0
-                champ_version += 1
+                if need_hist and not ev.get("period_traces"):
+                    ev["period_traces"] = build_period_traces(champ_bot["genome"], tensors, game.max_number, is_power)
+                best_sig, best_m6, stagnation, champ_version = cur_sig, max(best_m6, cur_m6), 0, champ_version + 1
                 top_valid = sorted([b for b in out["next_population"] if b.get("eval")], key=lambda x: (x["eval"]["recent_6_draws"], x["eval"]["winning_draws"], x["eval"]["fitness"]), reverse=True)[:4] or [champ_bot]
                 res_p = await persist_alpha_record(game_code, gen, champ_bot, top_valid, full_population=out["next_population"], write_history=need_hist)
                 if res_p["saved_history"] >= 0:
@@ -130,9 +130,10 @@ async def hunt_for_game(
                 save_season_checkpoint(game_code, latest_period, latest_draw_date, gen, champ_version, saved_hist_cnt, stagnation, total_culled, best_sig, best_m6, population)
             now = time.monotonic()
             if now - last_flush >= 2.0 or stagnation == 0 or not infinite:
-                _ACTIVE_STATE[game_code] = {"running": infinite or gen < max_epochs, "mode": mode, "standby_phase": "active", "is_draw_locked": False, "latest_period": latest_period, "latest_draw_date": latest_draw_date, "squad_size": len(population), "days_back": eff_days, "draws_in_window": len(tensors), "generation": gen, "epochs_done": gen, "max_epochs": max_epochs, "epochs_per_sec": round(1.0 / max(0.04, auto_pause + 0.03), 2), "champion_version": champ_version, "champion_name": champ_bot["bot_name"], "champion_age": champ_bot["age"], "live_prestige": round(float(champ_bot.get("live_prestige", 0.0))), "champion_weights": champ_bot["genome"], **{k: ev[k] for k in _EVAL_COPY_KEYS}, "total_culled": total_culled, "leaderboard": out["leaderboard"], "saved_history_tickets": saved_hist_cnt, "updated_at": datetime.utcnow().isoformat()}
+                eps = round((gen - last_flush_gen) / max(0.05, now - last_flush), 2) if gen > last_flush_gen else round(1.0 / max(0.04, auto_pause + 0.03), 2)
+                _ACTIVE_STATE[game_code] = {"running": infinite or gen < max_epochs, "mode": mode, "standby_phase": "active", "is_draw_locked": False, "latest_period": latest_period, "latest_draw_date": latest_draw_date, "squad_size": len(population), "days_back": eff_days, "draws_in_window": len(tensors), "generation": gen, "epochs_done": gen, "max_epochs": max_epochs, "epochs_per_sec": eps, "champion_version": champ_version, "champion_name": champ_bot["bot_name"], "champion_age": champ_bot["age"], "live_prestige": round(float(champ_bot.get("live_prestige", 0.0))), "champion_weights": champ_bot["genome"], **{k: ev[k] for k in _EVAL_COPY_KEYS}, "total_culled": total_culled, "leaderboard": out["leaderboard"], "saved_history_tickets": saved_hist_cnt, "updated_at": datetime.utcnow().isoformat()}
                 _flush_status(persist_disk=(stagnation == 0))
-                last_flush = now
+                last_flush, last_flush_gen = now, gen
             pause = sleep_sec if sleep_sec is not None else auto_pause
             if pause > 0:
                 await asyncio.sleep(pause)
@@ -141,7 +142,6 @@ async def hunt_for_game(
             save_season_checkpoint(game_code, latest_period, latest_draw_date, gen, champ_version, saved_hist_cnt, stagnation, total_culled, best_sig, best_m6, population)
             _flush_status(persist_disk=True)
     return _ACTIVE_STATE.get(game_code, {})
-
 
 async def run_autonomous_hunter_daemon(days_back: int = 0, max_epochs: int = 0) -> None:
     if not _HUNTER_LOCK.locked():

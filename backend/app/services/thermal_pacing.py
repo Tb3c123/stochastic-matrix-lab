@@ -21,7 +21,7 @@ def is_night_boost_window(now_vn: Optional[datetime] = None) -> bool:
 
 
 def get_target_squad_size(now_vn: Optional[datetime] = None) -> int:
-    return 48 if is_night_boost_window(now_vn) else 20
+    return 64 if is_night_boost_window(now_vn) else 24
 
 
 def get_draw_standby_info(
@@ -46,7 +46,7 @@ def compute_thermal_pacing(
 ) -> Tuple[str, float]:
     """Continuous thermal-safe pacing: NEVER stops for stagnation (only pauses in 16:30-18:35 draw_standby)."""
     if is_night_boost_window(now_vn):
-        return ("night_cooldown", 1.8) if stagnation >= 4000 else ("night_boost", 0.15)
+        return ("night_cooldown", 0.6) if stagnation >= 6000 else ("night_boost", 0.05)
     if (recent_6_draws == 0 or total_6_draws < min_gate) and elapsed_sec < 240.0:
-        return "warmup", 0.05
-    return "day_eco", 1.5
+        return "warmup", 0.01
+    return "day_eco", 0.35
