@@ -34,7 +34,7 @@ services:
         protocol: tcp
     environment:
       NEXT_PUBLIC_API_URL: ""
-      BUILD_REV: "2026-12-08-r4"
+      BUILD_REV: "2026-12-08-r5"
     labels:
       icon: https://raw.githubusercontent.com/Tb3c123/stochastic-matrix-lab/main/frontend/public/icon.png
     depends_on:
@@ -66,5 +66,5 @@ x-casaos:
   scheme: http
   store_app_id: stochastic-matrix-lab
   title:
-    en_us: Stochastic Matrix Lab
-    custom: Stochastic Matrix Lab
+    en_us: Astral River
+    custom: Astral River

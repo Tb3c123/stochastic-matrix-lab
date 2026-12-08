@@ -28,17 +28,17 @@ export const Header: React.FC<HeaderProps> = ({
       >
         <img
           src="/logo.svg"
-          alt="Stochastic Matrix Lab"
+          alt="Astral River"
           width={36}
           height={36}
           className="w-9 h-9 rounded-xl shadow-sm shrink-0"
         />
         <div>
           <span className="text-lg font-extrabold tracking-tight text-slate-900">
-            VIETLOTT AI
+            ASTRAL RIVER
           </span>
           <span className="hidden lg:inline-block text-[11px] font-semibold ml-2 px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
-            Darwinian Arena
+            6/6 Stochastic Lab
           </span>
         </div>
       </div>
