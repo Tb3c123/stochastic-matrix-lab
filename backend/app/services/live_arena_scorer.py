@@ -85,7 +85,7 @@ def score_squad_on_official_draw(
     snap = (g_entry.get("snapshots") or {}).get(official_period)
     win_mask = nums_to_mask(winning_numbers)
     max_num = 55 if game_code == "power_6_55" else 45
-    winners, details, seen_bids = 0, [], set()
+    winners, best_live_match, details, winning_alerts, seen_bids = 0, 0, [], [], set()
 
     if snap:
         for item in snap.get("entries", []):
@@ -105,6 +105,7 @@ def score_squad_on_official_draw(
                     bonus += PRESTIGE_REWARDS[mc]
             if bonus > 0:
                 winners += 1
+                best_live_match = max(best_live_match, 6 if hits.get(6, 0) > 0 else 5)
                 prestige[bid] = round(prestige.get(bid, 0.0) + bonus, 1)
             if matched_rows:
                 matched_rows.sort(key=lambda r: r["match"], reverse=True)
@@ -119,9 +120,12 @@ def score_squad_on_official_draw(
                 h_txt = ", ".join(f"{v}×{k}/6" for k, v in hits_out.items())
                 b_txt = f"+{int(bonus):,}" if bonus > 0 else "ghi nhận +0"
                 details.append(f"{item.get('bot_name') or bid}: {h_txt} ({b_txt})")
+                if bonus > 0:
+                    top_r = " ".join(f"{x:02d}" for x in matched_rows[0]["nums"])
+                    winning_alerts.append(f"• {item.get('bot_name') or bid}: {h_txt} (<code>{top_r}</code>)")
 
     g_entry["prestige_by_bot"] = prestige
     g_entry["history_by_bot"] = hist_by_bot
     g_entry["last_scored_period"] = official_period
     _write_store(store)
-    return {"already_scored": False, "winners": winners, "recorded": len(details), "details": details, "prestige_by_bot": prestige}
+    return {"already_scored": False, "winners": winners, "best_live_match": best_live_match, "recorded": len(details), "details": details, "winning_alerts": winning_alerts, "prestige_by_bot": prestige}

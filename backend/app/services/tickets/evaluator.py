@@ -10,6 +10,7 @@ from app.models.draw import DrawResult
 from app.models.ticket import SavedTicket
 from app.analytics.audit.probabilities import calculate_prize_tier_probabilities
 from app.services.tickets.forecast import STRATEGY_METRICS
+from app.services.notifications import notify_live_jackpot_hit
 
 logger = logging.getLogger(__name__)
 
@@ -107,6 +108,13 @@ async def evaluate_pending_tickets_core(db: AsyncSession, game_code: Optional[st
             "ticket_id": ticket.id, "strategy": ticket.strategy, "target_period": ticket.target_draw_period,
             "best_match": best_match, "total_prize": total_prize, "brier_loss": avg_brier, "calibration_accuracy_pct": avg_calib,
         })
+        origin = (ticket.predicted_analysis or {}).get("ticket_origin", "")
+        if best_match >= 5 and origin != "simulated_backtest":
+            win_lines = [
+                f"• Vé #{ticket.id} Dãy #{r['row_index']}: <code>{' '.join(f'{x:02d}' for x in r['numbers'])}</code> ({r['match_count']}/6 • {r['prize_name']})"
+                for r in row_evals if r["match_count"] >= 5
+            ]
+            await notify_live_jackpot_hit("Vé Thực Chiến", ticket.game_code, actual_draw.draw_period, actual_draw.winning_numbers, best_match, win_lines, f"tkt:{ticket.game_code}:{actual_draw.draw_period}:{ticket.id}")
 
     if evaluated_count > 0:
         from app.analytics.hybrid.hybrid_recalibrate import recalibrate_hybrid_learning

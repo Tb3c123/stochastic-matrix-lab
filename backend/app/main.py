@@ -10,7 +10,7 @@ from fastapi.middleware.gzip import GZipMiddleware
 from app.config import settings
 from app.database import init_db
 from app.schemas.common import ResponseEnvelope
-from app.routers import games, draws, analytics, generator, tickets, auto_cycle
+from app.routers import games, draws, analytics, generator, tickets, auto_cycle, notifications
 from app.services.scheduler import auto_cycle_worker
 from app.services.hunt_jackpot_champion import run_autonomous_hunter_daemon
 
@@ -102,3 +102,4 @@ app.include_router(analytics.router, prefix=settings.API_V1_STR)
 app.include_router(generator.router, prefix=settings.API_V1_STR)
 app.include_router(tickets.router, prefix=settings.API_V1_STR)
 app.include_router(auto_cycle.router, prefix=settings.API_V1_STR)
+app.include_router(notifications.router, prefix=settings.API_V1_STR)

@@ -11,6 +11,7 @@ from app.crawler.manager import CrawlerManager
 from app.analytics.hybrid.hybrid_learning import execute_auto_cycle_pipeline
 from app.services.hunt_jackpot_champion import run_autonomous_hunter_daemon
 from app.services.live_arena_scorer import score_squad_on_official_draw
+from app.services.notifications import notify_live_jackpot_hit
 from app.services.arena_log_store import append_arena_log
 from app.services.api_cache import invalidate_game_cache
 from app.services.tickets.evaluator import evaluate_pending_tickets_core
@@ -70,6 +71,8 @@ async def auto_cycle_worker():
                                         # Auto evaluate pending tickets & re-trigger background Jackpot Hunter
                                         eval_res = await evaluate_pending_tickets_core(session, g_code)
                                         live_sc = score_squad_on_official_draw(g_code, latest.draw_period, latest.winning_numbers)
+                                        if live_sc.get("best_live_match", 0) >= 5 and live_sc.get("winning_alerts"):
+                                            await notify_live_jackpot_hit("Đấu Trường 18:35", g_code, latest.draw_period, latest.winning_numbers, live_sc["best_live_match"], live_sc["winning_alerts"], f"arena:{g_code}:{latest.draw_period}")
                                         det_txt = " | ".join(live_sc.get("details") or []) or "Chưa có gia tộc nào chạm >=3/6"
                                         append_arena_log(g_code, "live_score", 0, "live_1835", f"⚡ Kết quả thật kỳ #{latest.draw_period} ({today_str}): {latest.winning_numbers} • {live_sc.get('winners', 0)} tộc cộng điểm 5/6–6/6 • {det_txt}", {"champion_name": "Hệ Thống Chấm 18:35"}, persist_disk=True)
                                         invalidate_game_cache(g_code)
