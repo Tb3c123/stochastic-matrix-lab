@@ -34,7 +34,7 @@ services:
         protocol: tcp
     environment:
       NEXT_PUBLIC_API_URL: ""
-      BUILD_REV: "2026-12-08-r5"
+      BUILD_REV: "2026-12-08-r6"
     labels:
       icon: https://raw.githubusercontent.com/Tb3c123/stochastic-matrix-lab/main/frontend/public/icon.png
     depends_on:

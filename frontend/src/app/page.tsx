@@ -42,6 +42,7 @@ export default function HomePage() {
         {activeTab === "ai_arena" && (
           <HybridLearningDashboard
             gameCode={selectedGame}
+            latestDraw={latestDraw}
             refreshTrigger={ticketsRefreshTrigger}
             onChampionUpgraded={triggerTicketsRefresh}
             onOpenArenaLogs={() => setActiveTab("arena_logs")}

@@ -32,8 +32,8 @@ export const CompactDrawStatusBar: React.FC<{
     ? [
         { k: "Ngày", v: cd.days, c: "text-slate-900" },
         { k: "Giờ", v: cd.hours, c: "text-slate-900" },
-        { k: "Phút", v: cd.minutes, c: "text-amber-700" },
-        { k: "Giây", v: cd.seconds, c: "text-red-700" },
+        { k: "Phút", v: cd.minutes, c: "text-emerald-700" },
+        { k: "Giây", v: cd.seconds, c: "text-sky-700" },
       ]
     : [];
 
@@ -42,8 +42,8 @@ export const CompactDrawStatusBar: React.FC<{
       <div className="lg:col-span-7 flex flex-col sm:flex-row sm:items-center justify-between gap-3 lg:border-r lg:border-slate-200 lg:pr-6">
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-semibold bg-red-50 text-red-700 border border-red-200">
-              <Award className="w-3.5 h-3.5" /> Kỳ mới nhất #{draw.draw_period}
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-semibold bg-sky-50 text-sky-900 border border-sky-200">
+              <Award className="w-3.5 h-3.5 text-sky-600" /> Kỳ mới nhất #{draw.draw_period}
             </span>
             <span className="text-slate-500 font-mono">{draw.draw_date}</span>
             {draw.jackpot_1_amount > 0 && (
@@ -80,17 +80,17 @@ export const CompactDrawStatusBar: React.FC<{
               <Clock className="w-3.5 h-3.5 text-slate-600" />
               <span>Kỳ tới {cd.nextPeriodStr}</span>
               {cd.isFinalBuyWindow && (
-                <span className="px-2 py-0.5 rounded-full text-[10px] bg-emerald-50 text-emerald-800 border border-emerald-300">
-                  🔒 ĐÃ CHỐT SỐ • MUA VÉ TRƯỚC 17:45
+                <span className="px-2 py-0.5 rounded-full text-[10px] bg-emerald-50 text-emerald-800 border border-emerald-200">
+                  🔒 Chốt 16:30 • Mua &lt; 17:45
                 </span>
               )}
               {cd.isSalesClosed && !cd.isLive && (
-                <span className="px-2 py-0.5 rounded-full text-[10px] bg-amber-50 text-amber-800 border border-amber-300">
-                  ⏳ ĐÃ ĐÓNG VÉ • CHỜ XỔ
+                <span className="px-2 py-0.5 rounded-full text-[10px] bg-sky-50 text-sky-900 border border-sky-200">
+                  ⏳ Chờ xổ 18:00
                 </span>
               )}
               {cd.isLive && (
-                <span className="px-2 py-0.5 rounded-full text-[10px] bg-red-700 text-white">
+                <span className="px-2 py-0.5 rounded-full text-[10px] bg-emerald-600 text-white">
                   ĐANG QUAY
                 </span>
               )}
