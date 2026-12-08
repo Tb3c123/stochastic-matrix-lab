@@ -5,6 +5,7 @@ import { BarChart2 } from "lucide-react";
 import { HotColdChart } from "@/components/HotColdChart";
 import { LatenessMatrixChart } from "@/components/LatenessMatrixChart";
 import { SumDistributionChart } from "@/components/SumDistributionChart";
+import { RandomnessDiagnosticsCard } from "@/components/RandomnessDiagnosticsCard";
 
 interface AnalyticsSectionProps {
   selectedGame: string;
@@ -35,5 +36,6 @@ export const AnalyticsSection: React.FC<AnalyticsSectionProps> = ({
 
     <LatenessMatrixChart gameCode={selectedGame} />
     <SumDistributionChart gameCode={selectedGame} />
+    <RandomnessDiagnosticsCard gameCode={selectedGame} />
   </section>
 );

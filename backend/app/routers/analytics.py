@@ -9,6 +9,7 @@ from app.schemas.common import ResponseEnvelope, ErrorDetail
 from app.analytics.frequency import calculate_hot_cold
 from app.analytics.lateness import calculate_lateness
 from app.analytics.distribution import calculate_distribution
+from app.analytics.randomness import analyze_randomness
 from app.services.api_cache import get_cached, set_cached
 
 router = APIRouter(prefix="/analytics", tags=["Analytics"])
@@ -89,4 +90,26 @@ async def get_distribution(
     stats = calculate_distribution(draws)
     stats["game_code"] = game.code
     set_cached("dist", ckey, stats)
+    return ResponseEnvelope(success=True, data=stats)
+
+
+@router.get("/randomness", response_model=ResponseEnvelope)
+async def get_randomness_diagnostics(
+    game_code: str = Query("mega_6_45"),
+    window_size: int = Query(500, ge=30, le=2000),
+    db: AsyncSession = Depends(get_db_session),
+):
+    """Run Chi-Square, Shannon Entropy, Lag-1 ACF, Random Baseline, Pair Lift & Anomaly Scan."""
+    ckey = f"{game_code}::{window_size}"
+    cached = get_cached("randomness", ckey, ttl_sec=60.0)
+    if cached is not None:
+        return ResponseEnvelope(success=True, data=cached)
+    game, draws = await get_draws_data(db, game_code, window_size)
+    if not game:
+        return ResponseEnvelope(success=False, error=ErrorDetail(code="NOT_FOUND", message=f"Game {game_code} not found"))
+
+    stats = analyze_randomness(draws, max_num=game.max_number)
+    stats["game_code"] = game.code
+    stats["window_size"] = window_size
+    set_cached("randomness", ckey, stats)
     return ResponseEnvelope(success=True, data=stats)
