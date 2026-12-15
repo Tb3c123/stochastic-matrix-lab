@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Calendar, Trophy, ChevronDown, ChevronUp } from "lucide-react";
+import { Trophy, ChevronDown, ChevronUp } from "lucide-react";
 import { TicketDateGroup } from "./groupTickets";
 import { formatDate, formatVND } from "./ticketFormatters";
 import { SavedTicketCard } from "./SavedTicketCard";
@@ -28,54 +28,40 @@ export const DateGroupAccordion: React.FC<DateGroupAccordionProps> = ({
   <div className="border border-slate-200 rounded-2xl bg-white overflow-hidden shadow-sm">
     <div
       onClick={onToggleCollapse}
-      className="p-4 sm:p-5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 cursor-pointer hover:bg-slate-100/80 transition-colors select-none"
+      className="px-3 py-2.5 sm:px-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2 cursor-pointer hover:bg-sky-50 transition-colors select-none"
     >
-      <div className="flex items-center gap-3">
-        <div className="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 flex items-center justify-center shrink-0">
-          <Calendar className="w-5 h-5" />
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+          <span className="font-bold text-slate-900">#{group.period}</span>
+          <span className="text-slate-400">•</span>
+          <span className="text-slate-700 font-medium">{formatDate(group.date)}</span>
+          {group.goldenRowsCount > 0 ? (
+            <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-900 border border-amber-300">
+              8/8 DNA ({group.goldenRowsCount})
+            </span>
+          ) : (
+            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 border border-slate-200">
+              0 DNA
+            </span>
+          )}
         </div>
-        <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-base font-bold text-slate-900">
-              KỲ MỞ THƯỞNG #{group.period}
-            </span>
-            <span className="text-xs text-slate-700 font-semibold px-2 py-0.5 rounded-md bg-white border border-slate-200">
-              Ngày {formatDate(group.date)}
-            </span>
-            {group.goldenRowsCount > 0 ? (
-              <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-900 border border-amber-300">
-                {group.goldenRowsCount} Dãy Đạt Đủ 8/8 Cổng DNA (Trên {group.goldenTicketsCount} vé)
-              </span>
-            ) : (
-              <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
-                Chưa có dãy khóa đủ 8/8 Cổng DNA
-              </span>
-            )}
-          </div>
-          <div className="text-xs text-slate-500 flex flex-wrap items-center gap-2 pt-1">
-            <span>{group.tickets.length} vé</span>
-            <span>•</span>
-            <span>{group.totalRows} dãy số</span>
-            <span>•</span>
-            <span className="text-emerald-700 font-semibold">Đã đối soát kết quả</span>
-          </div>
+        <div className="text-[11px] text-slate-500 truncate">
+          {group.tickets.length} vé • {group.totalRows} dãy
         </div>
       </div>
 
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2 shrink-0">
         {group.winningTicketsCount > 0 ? (
-          <span className="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 font-bold text-xs flex items-center gap-1.5">
-            <Trophy className="w-4 h-4 text-amber-700" />
-            Trúng {group.winningTicketsCount} vé ({formatVND(group.totalPrize)})
+          <span className="px-2 py-1 rounded-lg bg-emerald-50 border border-emerald-300 text-emerald-800 font-bold text-[11px] sm:text-xs flex items-center gap-1 whitespace-nowrap">
+            <Trophy className="w-3.5 h-3.5 text-amber-600" />
+            Trúng {group.winningTicketsCount} vé • {formatVND(group.totalPrize)}
           </span>
         ) : (
-          <span className="px-2.5 py-1 rounded-lg bg-white text-slate-500 text-xs border border-slate-200">
-            Chưa có giải kỳ này
-          </span>
+          <span className="text-xs text-slate-500 whitespace-nowrap">0 giải</span>
         )}
-
         <button
-          className="p-2 rounded-lg text-slate-600 hover:text-slate-900 bg-white border border-slate-200 hover:bg-slate-100"
+          type="button"
+          className="p-1.5 rounded-lg text-slate-600 hover:text-slate-900 bg-white border border-slate-200 hover:bg-slate-100"
           title={isCollapsed ? "Mở rộng kỳ này" : "Thu gọn kỳ này"}
         >
           {isCollapsed ? <ChevronDown className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
